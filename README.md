@@ -315,9 +315,12 @@ submetido ao validador da Receita**. Até que isso aconteça, "pronto para o
 validador" quer dizer pronto para ser testado nele, e não aprovado por ele.
 É a primeira coisa a fazer com uma base de verdade.
 
-**O Windows nunca foi exercitado.** O `iniciar-windows.bat` procura o Python
-em vários lugares e foi escrito com cuidado, mas rodou apenas em Linux. O
-sistema é Python puro e deve funcionar; "deve" não é "funciona".
+**O Windows rodou, uma vez.** O `iniciar-windows.bat` foi executado numa
+máquina Windows pelo autor, e o sistema subiu e funcionou. É uma máquina só,
+com uma instalação de Python só: já não é "nunca testado", mas também não é
+"testado em Windows". As variações que costumam morder — Python da Microsoft
+Store, caminho com acento ou espaço, antivírus barrando a porta — continuam
+sem resposta.
 
 **Nenhum contador além do autor usou o sistema.** Toda a conferência é
 automatizada ou feita por quem o escreveu. Escrituração real, com os casos

@@ -176,7 +176,29 @@ try:
        'e ele também não consegue escriturar por cima da regra',
        f'HTTP {cod} {d}')
 
-    print('\n5. Duplicar')
+    print('\n5. A origem do lançamento é conferida, não aceita de fora')
+    # 'origem' vem da tela, então é texto de fora. Guardar o que chegar
+    # deixaria qualquer cliente escrever o que quisesse nessa coluna.
+    cod, d = bruno.pede('api/lancamento/gravar', {
+        'data': '2026-03-15', 'diario': '1', 'origem': 'coisa inventada',
+        'historico': 'Teste da origem conferida contra a lista',
+        'partidas': [{'conta': '3.01.01', 'dc': 'D', 'valor': '7,00'},
+                     {'conta': '1.01.01.02', 'dc': 'C', 'valor': '7,00'}]})
+    ok(cod == 200, 'o lançamento foi gravado', f'HTTP {cod} {d}')
+    cod, v = bruno.pede(f'api/lancamento?id={d.get("id")}')
+    ok(v['lancamento']['origem'] == 'manual',
+       'e a origem inventada virou "manual"', str(v['lancamento']['origem']))
+
+    cod, d = bruno.pede('api/lancamento/gravar', {
+        'data': '2026-03-16', 'diario': '1', 'origem': 'duplicata',
+        'historico': 'Teste da origem legitima vinda de uma duplicacao',
+        'partidas': [{'conta': '3.01.01', 'dc': 'D', 'valor': '8,00'},
+                     {'conta': '1.01.01.02', 'dc': 'C', 'valor': '8,00'}]})
+    cod, v = bruno.pede(f'api/lancamento?id={d.get("id")}')
+    ok(v['lancamento']['origem'] == 'duplicata',
+       'e uma origem da lista é mantida', str(v['lancamento']['origem']))
+
+    print('\n5b. Duplicar')
     cod, d = bruno.pede('api/lancamento/duplicar',
                         {'id': lid, 'data': '2026-04-10'})
     ok(cod == 200, 'duplicou', f'HTTP {cod} {d}')
@@ -241,7 +263,26 @@ try:
     sem = sorted(set(app.ACOES) - set(app.PERMISSAO_ACAO))
     ok(not sem, 'nenhuma ação ficou sem permissão declarada', str(sem))
 
-    print('\n9. Nenhuma classe da folha de estilo é definida duas vezes')
+    print('\n9. Duplicar, na tela, não grava nada antes da edição')
+    html = open(os.path.join(BASE, 'interface.html'), encoding='utf-8').read()
+    ok('duplicaLanc(' in html,
+       'o botão Duplicar monta a cópia na própria tela')
+    ok("painelLanc('duplicar'" not in html,
+       'e não passa mais pelo servidor para criar um rascunho antes da hora')
+    corpo = html[html.index('async function duplicaLanc'):]
+    corpo = corpo[:corpo.index('\n}')]
+    ok('id: null' in corpo,
+       'a cópia nasce sem id: só vira lançamento quando a pessoa salvar')
+    ok("origem: 'duplicata'" in corpo, 'mas guarda que veio de uma duplicação')
+    # Este era o defeito: vindo do Diário, a lista de diários nunca tinha
+    # sido carregada, codDiario() devolvia o nome em vez do código e a
+    # gravação morria com "Diário desconhecido".
+    ok(corpo.index('DIARIOS.length') < corpo.index('codDiario(l.diario)'),
+       'e carrega os diários ANTES de converter o nome em código')
+    for campo in ('conta', 'dc', 'valor', 'texto', 'historico', 'referencia'):
+        ok(campo in corpo, f'a cópia leva {campo}')
+
+    print('\n10. Nenhuma classe da folha de estilo é definida duas vezes')
     # Uma regra ".marca" escrita para os campos das notas explicativas vinha
     # depois da ".marca" da barra lateral e vencia no cascata, achatando o
     # nome do sistema sobre o nome da empresa em todas as telas. Ninguém

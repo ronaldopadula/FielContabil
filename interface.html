@@ -1430,8 +1430,12 @@ function desenhaEscriturar(){
     <div class="titulo"><h1>${L.id?'Lançamento '+esc(L.numero):'Novo lançamento'}</h1>
       ${L.estado==='rascunho'&&L.id?'<span class="marca-estado rascunho">rascunho</span>':''}
       <span class="per">exercício de ${CFG.exercicio_aberto}</span></div>
-    <p class="sub">Partidas dobradas. O lançamento só é aceito quando os débitos igualam
-      os créditos e o histórico descreve a operação.</p>
+    <p class="sub">${L.copia_de
+      ? `Cópia de <strong>${esc(L.copia_de)}</strong>, aberta para edição.
+         <strong>Nada foi gravado ainda</strong> — altere o que precisar e
+         escriture, ou salve como rascunho.`
+      : `Partidas dobradas. O lançamento só é aceito quando os débitos igualam
+         os créditos e o histórico descreve a operação.`}</p>
     <div id="mensagem"></div>
     <div class="painel">
       <div class="form-corpo">
@@ -2575,7 +2579,7 @@ function barraLanc(d){
   }
 
   if(podeFazer('lancar'))
-    b.push(bt(`painelLanc('duplicar',${l.id})`, 'Duplicar'));
+    b.push(bt(`duplicaLanc(${l.id})`, 'Duplicar'));
 
   if(l.estado === 'rascunho' && podeFazer('lancar'))
     b.push(bt(`acaoLanc('excluir',${l.id})`, 'Excluir'));
@@ -2596,6 +2600,48 @@ function barraLanc(d){
     padding-top:14px;border-top:1px solid var(--linha)">${b.join('')}</div>${nota}`;
 }
 
+/* ------------------------------------------------------------- duplicação
+   Duplicar NÃO grava nada. Abre o formulário já preenchido, como lançamento
+   novo, e só existe lançamento quando a pessoa escriturar ou salvar.
+
+   A primeira versão criava o rascunho no servidor e depois abria a cópia
+   para edição. Os campos ficavam editáveis, mas o lançamento já tinha
+   nascido gravado, com número reservado e aparecendo em "Rascunhos
+   pendentes" -- e quem desistisse no meio deixava lixo na escrituração.
+   Duplicar serve para lançar a folha deste mês a partir da do mês passado:
+   a cópia é o ponto de partida do trabalho, não o seu resultado. */
+async function duplicaLanc(id){
+  const d = LANC_ABERTO;
+  if(!d || !d.lancamento) return;
+  /* A lista de diários tem de estar carregada ANTES de converter o nome do
+     diário no seu código: sem ela, codDiario() devolve o nome de volta e a
+     gravação é recusada com "Diário desconhecido". Quem chega aqui vindo do
+     Diário ou do Razão nunca passou pela tela de escriturar, que é onde a
+     lista costuma ser carregada. */
+  if(!DIARIOS.length) DIARIOS = (await api('diarios')).diarios;
+  const l = d.lancamento;
+  EDITANDO = {
+    id: null, numero: null, estado: 'rascunho',
+    copia_de: l.numero,
+    origem: 'duplicata',
+    data: l.data,
+    diario: codDiario(l.diario),
+    referencia: l.referencia || '',
+    historico: l.historico || '',
+    partidas: d.partidas.map(x => ({
+      conta: x.conta,
+      cod_part: x.cod_part || '',
+      dc: x.debito ? 'D' : 'C',
+      valor: String((x.debito || x.credito).toFixed(2)).replace('.', ','),
+      texto: x.texto_ecd || ''}))
+  };
+  dlg.close();
+  /* Se já estivermos na tela de escriturar, atribuir o mesmo hash não
+     dispara hashchange e nada seria redesenhado. */
+  if(location.hash.startsWith('#/escriturar')) render();
+  else location.hash = '#/escriturar';
+}
+
 /* --------------------------------------------------- ações sem formulário */
 async function acaoLanc(acao, id){
   const r = await enviar('lancamento/'+acao, {id});
@@ -2610,12 +2656,6 @@ async function acaoLanc(acao, id){
 async function concluiLanc(acao, id, r){
   render();                                  // a tela de trás se atualiza
   if(acao === 'excluir'){ dlg.close(); return mostra('ok', r.mensagem); }
-  if(acao === 'duplicar' && r.id){
-    dlg.close();
-    mostra('ok', r.mensagem);
-    location.hash = '#/escriturar?id='+r.id;
-    return;
-  }
   await verLanc(id);
   msgLanc('ok', r.mensagem);
 }
@@ -2650,13 +2690,6 @@ function painelLanc(acao, id){
     origem, como exige o item 32 da ITG 2000 (R1).</p>`;
   let corpo = '', titulo = '';
 
-  if(acao === 'duplicar'){
-    titulo = 'Duplicar';
-    corpo = `<p class="fraco" style="font-size:13px">Cria um rascunho novo com
-      as contas, os valores e o histórico deste lançamento. O original não é
-      tocado, e a cópia passa pela conferência antes de ser escriturada.</p>
-      <label>Data do novo lançamento <input type="date" id="rt-data" value="${hoje}"></label>`;
-  }
   if(acao === 'devolver'){
     titulo = 'Devolver para correção';
     corpo = `<p class="fraco" style="font-size:13px">O lançamento volta a

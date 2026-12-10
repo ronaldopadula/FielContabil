@@ -30,6 +30,11 @@ ESTORNO, TRANSFERENCIA, COMPLEMENTACAO = ('estorno', 'transferencia',
 # Indicador do lançamento na ECD: 'N' normal, 'X' extemporâneo.
 NORMAL, EXTEMPORANEO = 'N', 'X'
 
+# De onde veio o lançamento. A tela manda este campo, então ele é texto de
+# fora: vale só o que está nesta lista, e o que não estiver vira 'manual'.
+ORIGENS = {'manual', 'modelo', 'duplicata', 'importacao', 'abertura',
+           'encerramento', 'estorno', 'transferencia', 'complementacao'}
+
 
 class ErroEscrituracao(Exception):
     """Falha de validacao, com a lista do que impede a gravacao."""
@@ -294,7 +299,8 @@ def grava_lancamento(cx, dados, lanc_id=None):
             (int(data[:4]), data, total, dados.get('ind_lcto') or NORMAL,
              numero, nome_diario,
              (dados.get('referencia') or '').strip(), dados['historico'].strip(),
-             estado, dados.get('origem', 'manual'), dados.get('modelo_id'),
+             estado, (dados.get('origem') if dados.get('origem') in ORIGENS
+                      else 'manual'), dados.get('modelo_id'),
              dados.get('retifica_id'), dados.get('retificacao', ''),
              agora(), usuario))
         lanc_id = cur.lastrowid
