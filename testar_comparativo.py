@@ -221,6 +221,22 @@ ok(DEM.exercicio_anterior(cx3, 2026)['ano'] == 2025,
 ok(DEM.exercicio_anterior(cx3, 2025) is None,
    'e devolve None quando não há anterior')
 
+print('\n6. A peça publicável é alcançável de onde se procura por ela')
+# Há duas telas de demonstrações: a de conferência, no menu, período a
+# período; e o documento do exercício, em Rotinas, que é o que se publica e
+# o único com a coluna do exercício anterior. Quem clica em "Demonstrações"
+# no menu e não acha o caminho para o documento conclui que o sistema não o
+# tem -- foi o que aconteceu na primeira vez que alguém de fora usou.
+with open(os.path.join(BASE, 'interface.html'), encoding='utf-8') as f:
+    html = f.read()
+tela = html[html.index('<h1>Demonstrações</h1>'):]
+tela = tela[:tela.index('</script>')] if '</script>' in tela else tela
+tela = tela[:6000]
+ok("doc=demonstracoes" in tela,
+   'a tela de Demonstrações leva ao documento completo do exercício')
+ok('176' in tela,
+   'e diz por que o documento existe, citando o dispositivo')
+
 for f in ('_teste_comparativo.db', '_teste_comparativo.db-wal',
           '_teste_comparativo.db-shm'):
     p = os.path.join(BASE, f)

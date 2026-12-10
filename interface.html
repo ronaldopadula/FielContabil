@@ -2402,6 +2402,24 @@ async function vDemonstracoes(){
       ? 'Como foram transmitidas à Receita, trimestre a trimestre. Esta é a versão de consulta: ela não recalcula.'
       : 'Calculadas da escrituração, trimestre a trimestre. São as mesmas que vão para o bloco J da ECD — não há duas versões do balanço desta empresa.'
         + (d.transmitida ? ' A ECD deste exercício já foi transmitida: confira se estas demonstrações batem com as que foram enviadas.' : '')}</p>
+    <!-- Esta tela é a de trabalho: mostra onde o balanço está hoje, período a
+         período. A peça que se publica é outra -- traz as seis demonstrações,
+         a coluna do exercício anterior que o art. 176, § 1º exige, as notas e
+         as assinaturas. Quem chega aqui procurando "as demonstrações" precisa
+         achar aquela daqui, senão conclui que o sistema não as tem. -->
+    <div class="painel" style="display:flex;gap:14px;align-items:center;
+         flex-wrap:wrap;margin-bottom:16px">
+      <div style="flex:1;min-width:260px">
+        <strong>Esta é a tela de conferência</strong>, período a período.
+        <span class="fraco">Para publicar ou arquivar, gere o documento do
+          exercício: ele traz as seis peças, a coluna do exercício anterior
+          exigida pelo art. 176, § 1º, da Lei 6.404/1976, as notas
+          explicativas e os campos de assinatura.</span>
+      </div>
+      <button class="acao" onclick="window.open(
+        '/api/documento?doc=demonstracoes&exercicio=${d.ano}','_blank')"
+        >Demonstrações de ${d.ano}, completas</button>
+    </div>
     ${d.somente_transmitida?'':
       eq.fecha===false?`<div class="aviso-erro"><b>O balanço não fecha.</b>
        Ativo de ${money(eq.ativo)} contra passivo, patrimônio líquido e
