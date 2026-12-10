@@ -1,0 +1,42 @@
+# O que NUNCA pode entrar
+#
+# Base de dados é contabilidade de terceiros. O Git guarda histórico: um
+# arquivo commitado por engano e removido depois continua no repositório,
+# alcançável por quem souber procurar. Por isso as bases ficam de fora
+# desde o primeiro commit, e não depois.
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+contabilidade.db
+escritorio.db
+exemplo.db
+
+# O que o sistema produz ao rodar: arquivos da ECD, livros, relatórios.
+# Carregam dados reais e se refazem sozinhos.
+arquivos-gerados/
+demonstracao/
+demonstracao-escritorio/
+*.ecd
+SPED_ECD_*.txt
+
+# Lixo dos testes
+_teste_*.db*
+_lab_*/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 419.8 96.0" width="420" height="96" role="img" aria-label="Fiel Contábil">
+<style>
+  .t{fill:none;stroke:#2B1D12;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+  .t2{fill:none;stroke:#2B1D12;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .pelo{fill:#CE8438}
+  .pelo-cl{fill:#F2DCB6}
+  .escuro{fill:#2B1D12}
+</style>
+<g transform="scale(0.4000) translate(-0.0 -0.0)"><!--
+  O mascote: um vira-lata caramelo de guarda-livros.
+
+  O disco e TINTA, nao ambar. Caramelo sobre ambar sao a mesma familia de
+  matiz e empastam; sobre o azul-ardosia o pelo salta, e o ambar continua
+  sendo a cor da marca no resto do sistema.
+
+  As orelhas sao a assinatura do caramelo: uma em pe e uma caida. Alem de
+  ser o que se ve na rua, e a assimetria que faz o icone funcionar a 16px.
+-->
+
+
+<circle cx="120" cy="114" r="96" fill="#16233A"/>
+<ellipse cx="120" cy="207" rx="62" ry="9" fill="#0A1220" opacity=".55"/>
+
+<g id="cao">
+  <!-- cauda erguida em foice, que e como o caramelo anda -->
+  <path class="pelo" d="M158 184 C176 182 190 168 192 148 C193 138 186 134 182 142
+                        C178 158 170 170 156 174 Z"/>
+  <path class="pelo-cl" d="M186 142 C190 136 193 139 192 148 C191 155 189 161 186 166
+                           C187 157 187 148 186 142 Z"/>
+  <path class="t" d="M158 184 C176 182 190 168 192 148 C193 138 186 134 182 142
+                     C178 158 170 170 156 174"/>
+
+  <!-- corpo -->
+  <path class="pelo" d="M102 142 C92 154 86 170 86 186 C86 198 95 204 108 204 L146 204
+                        C158 204 164 196 163 182 C161 166 154 152 144 142 Z"/>
+  <!-- peito claro -->
+  <path class="pelo-cl" d="M120 150 C132 150 140 166 140 182 C140 196 132 204 120 204
+                           C108 204 100 196 100 182 C100 166 108 150 120 150 Z"/>
+  <path class="t" d="M102 144 C92 156 86 170 86 186 C86 198 95 204 108 204 L146 204
+                     C158 204 164 196 163 182 C161 166 154 152 144 142"/>
+
+  <!-- patas dianteiras, com manguitos de guarda-livros -->
+  <path class="pelo" d="M98 174 C95 184 95 196 98 201 C101 205 113 205 116 201 C119 196 117 184 114 174 Z"/>
+  <path class="pelo-cl" d="M96 192 C95 196 96 200 98 201 C101 205 113 205 116 201 C118 200 119 196 118 192 Z"/>
+  <path class="t" d="M98 174 C95 184 95 196 98 201 C101 205 113 205 116 201 C119 196 117 184 114 174"/>
+  <path class="t2" d="M102 200 L102 203 M109 200 L109 203"/>
+  <path d="M97 174 C101 172 112 172 115 174 L116 182 C112 180 100 180 96 182 Z" fill="#3B6322"/>
+  <path class="t2" d="M97 174 C101 172 112 172 115 174 L116 182 C112 180 100 180 96 182 Z"/>
+
+  <path class="pelo" d="M128 174 C125 184 125 196 128 201 C131 205 143 205 146 201 C149 196 147 184 144 174 Z"/>
+  <path class="pelo-cl" d="M126 192 C125 196 126 200 128 201 C131 205 143 205 146 201 C148 200 149 196 148 192 Z"/>
+  <path class="t" d="M128 174 C125 184 125 196 128 201 C131 205 143 205 146 201 C149 196 147 184 144 174"/>
+  <path class="t2" d="M132 200 L132 203 M139 200 L139 203"/>
+  <path d="M127 174 C131 172 142 172 145 174 L146 182 C142 180 130 180 126 182 Z" fill="#3B6322"/>
+  <path class="t2" d="M127 174 C131 172 142 172 145 174 L146 182 C142 180 130 180 126 182 Z"/>
+
+  <!-- Lapis atras da orelha caida, nao da orelha em pe: atras da orelha em
+       pe ele fica escondido pelo proprio cranio, e so o apagador aparece. -->
+  <g transform="rotate(13 174 60)">
+    <rect x="167" y="16" width="14" height="52" rx="1.5" fill="#E8B22E"/>
+    <path d="M167 16 L181 16 L181 27 L167 27 Z" fill="#C9586A"/>
+    <path d="M167 68 L181 68 L174 84 Z" fill="#F2DCB6"/>
+    <path d="M170.5 76 L177.5 76 L174 84 Z" fill="#2B1D12"/>
+    <path class="t2" d="M167 16 L167 68 L174 84 L181 68 L181 16 Z"/>
+    <path class="t2" d="M167 27 L181 27"/>
+  </g>
+
+  <!-- orelha direita: caida -->
+  <path class="pelo" d="M150 56 C166 58 178 72 181 90 C184 108 176 120 163 117 C154 102 148 74 150 56 Z"/>
+  <path class="t" d="M150 56 C166 58 178 72 181 90 C184 108 176 120 163 117 C156 114 150 104 147 90"/>
+  <!-- orelha esquerda: em pe, a marca do caramelo -->
+  <path class="pelo" d="M92 62 C84 46 76 30 72 18 C86 24 100 36 108 52 Z"/>
+  <path class="pelo-cl" d="M92 56 C88 46 84 37 81 30 C88 35 96 43 100 52 Z"/>
+  <path class="t" d="M92 62 C84 46 76 30 72 18 C86 24 100 36 108 52"/>
+
+  <!-- cranio -->
+  <path class="pelo" d="M120 46 C148 46 166 68 166 96 C166 122 148 143 120 143 C92 143 74 122 74 96 C74 68 92 46 120 46 Z"/>
+  <path class="t" d="M120 46 C148 46 166 68 166 96 C166 122 148 143 120 143 C92 143 74 122 74 96 C74 68 92 46 120 46 Z"/>
+
+  <!-- focinho claro -->
+  <path class="pelo-cl" d="M120 100 C139 100 153 110 153 124 C153 137 139 146 120 146 C101 146 87 137 87 124 C87 110 101 100 120 100 Z"/>
+  <path class="t" d="M120 100 C139 100 153 110 153 124 C153 137 139 146 120 146 C101 146 87 137 87 124 C87 110 101 100 120 100 Z"/>
+  <path class="escuro" d="M110 110 C110 105 130 105 130 110 C130 116 126 120 120 120 C114 120 110 116 110 110 Z"/>
+  <path class="t2" d="M120 120 L120 127"/>
+  <path class="t2" d="M120 127 C115 133 108 132 106 127 M120 127 C125 133 132 132 134 127"/>
+
+  <!-- olhos -->
+  <circle cx="99" cy="99" r="9" fill="#F7F2E8"/>
+  <circle cx="99" cy="99" r="6" class="escuro"/>
+  <circle cx="101.4" cy="96.4" r="2.2" fill="#fff"/>
+  <circle cx="144" cy="99" r="9" fill="#F7F2E8"/>
+  <circle cx="144" cy="99" r="6" class="escuro"/>
+  <circle cx="146.4" cy="96.4" r="2.2" fill="#fff"/>
+  <!-- pintas claras sobre os olhos, de vira-lata -->
+  <ellipse cx="97" cy="85" rx="7" ry="4" class="pelo-cl" opacity=".9"/>
+  <ellipse cx="146" cy="85" rx="7" ry="4" class="pelo-cl" opacity=".9"/>
+
+  <!-- viseira de guarda-livros -->
+  <path d="M80 72 C93 65 106 63 120 63 C134 63 147 65 160 72
+           C159 81 143 88 120 88 C97 88 81 81 80 72 Z" fill="#5E8F38"/>
+  <path d="M80 72 C93 65 106 63 120 63 C134 63 147 65 160 72
+           C159 76 152 80 141 83 C134 79 127 77 120 77 C113 77 106 79 99 83
+           C88 80 81 76 80 72 Z" fill="#8CC05C" opacity=".75"/>
+  <path class="t" d="M80 72 C93 65 106 63 120 63 C134 63 147 65 160 72
+                     C159 81 143 88 120 88 C97 88 81 81 80 72 Z"/>
+  <path d="M80 64 C93 57 106 55 120 55 C134 55 147 57 160 64
+           L160 72 C147 65 134 63 120 63 C106 63 93 65 80 72 Z" fill="#3B6322"/>
+  <path class="t" d="M80 64 C93 57 106 55 120 55 C134 55 147 57 160 64
+                     L160 72 C147 65 134 63 120 63 C106 63 93 65 80 72 Z"/>
+</g></g><g transform="translate(119.04 21.12) scale(0.7737)"><g transform="translate(0.00 -2.55)"><g fill="#16233A"><path transform="translate(0.00 48.00) scale(0.02344 -0.02344)" d="M150 0H417V596H1037V818H417V1265H1104V1490H150Z"/><path transform="translate(36.86 48.00) scale(0.02344 -0.02344)" d="M417 1490H150V0H417Z"/><path transform="translate(58.79 48.00) scale(0.02344 -0.02344)" d="M150 0H1122V225H417V641H1066V863H417V1265H1118V1490H150Z"/><path transform="translate(96.49 48.00) scale(0.02344 -0.02344)" d="M150 0H1075V225H417V1490H150Z"/></g><g fill="#5E8F38"><path transform="translate(138.03 48.00) scale(0.02344 -0.02344)" d="M785 -20C1137 -20 1373 211 1414 496H1144C1110 320 966 219 788 219C546 219 371 402 371 744C371 1082 545 1271 789 1271C967 1271 1111 1170 1144 994H1413C1366 1320 1112 1510 785 1510C396 1510 103 1226 103 744C103 264 393 -20 785 -20Z"/><path transform="translate(173.88 48.00) scale(0.02344 -0.02344)" d="M788 -20C1178 -20 1471 263 1471 744C1471 1226 1178 1510 788 1510C397 1510 103 1226 103 744C103 264 397 -20 788 -20ZM788 219C544 219 371 405 371 744C371 1085 544 1271 788 1271C1030 1271 1202 1086 1202 744C1202 404 1030 219 788 219Z"/><path transform="translate(211.25 48.00) scale(0.02344 -0.02344)" d="M150 0H422V740C422 823 413 980 403 1164C503 970 559 864 637 739L1102 0H1405V1490H1134V708C1134 617 1140 466 1150 322C1085 471 1020 584 967 669L452 1490H150Z"/><path transform="translate(248.17 48.00) scale(0.02344 -0.02344)" d="M83 1265H543V0H810V1265H1269V1490H83Z"/><path transform="translate(280.34 48.00) scale(0.02344 -0.02344)" d="M50 0H342L464 369H1021L1148 0H1441L909 1490H570ZM535 584 598 774C639 907 684 1074 737 1282C792 1076 839 911 883 774L948 584ZM645 1633H834L1036 1939H784Z"/><path transform="translate(315.74 48.00) scale(0.02344 -0.02344)" d="M150 0H751C1092 0 1259 174 1259 406C1259 631 1099 763 941 771V786C1086 820 1201 922 1201 1103C1201 1324 1042 1490 720 1490H150ZM417 223V662H718C884 662 988 559 988 426C988 308 906 223 709 223ZM417 855V1268H692C852 1268 934 1184 934 1069C934 937 827 855 686 855Z"/><path transform="translate(347.86 48.00) scale(0.02344 -0.02344)" d="M417 1490H150V0H417Z"/><path transform="translate(361.63 48.00) scale(0.02344 -0.02344)" d="M150 0H1075V225H417V1490H150Z"/></g></g></g><g transform="translate(120.54 66.72) scale(0.9107)"><g transform="translate(0.00 -3.15)"><g fill="#16233A" opacity=".6"><path transform="translate(0.00 12.00) scale(0.00586 -0.00586)" d="M784 -20C1113 -20 1353 188 1399 483H1169C1131 293 972 188 786 188C531 188 339 382 339 744C339 1104 530 1302 786 1302C972 1302 1131 1198 1169 1008H1398C1348 1324 1098 1510 784 1510C398 1510 113 1222 113 744C113 268 397 -20 784 -20Z"/><path transform="translate(11.44 12.00) scale(0.00586 -0.00586)" d="M786 -20C1172 -20 1457 268 1457 744C1457 1222 1172 1510 786 1510C399 1510 113 1222 113 744C113 268 399 -20 786 -20ZM786 188C530 188 339 384 339 744C339 1105 530 1302 786 1302C1040 1302 1231 1106 1231 744C1231 384 1040 188 786 188Z"/><path transform="translate(23.28 12.00) scale(0.00586 -0.00586)" d="M165 0H396V795C396 872 388 1026 379 1213C487 1013 544 910 617 793L1120 0H1384V1490H1153V642C1153 556 1157 417 1168 273C1102 416 1035 529 989 603L428 1490H165Z"/><path transform="translate(35.00 12.00) scale(0.00586 -0.00586)" d="M90 1294H555V0H784V1294H1247V1490H90Z"/><path transform="translate(45.47 12.00) scale(0.00586 -0.00586)" d="M51 0H298L431 393H1017L1154 0H1401L861 1490H581ZM496 583 579 829C616 943 662 1098 720 1311C779 1100 824 948 864 829L950 583Z"/><path transform="translate(56.62 12.00) scale(0.00586 -0.00586)" d="M165 0H738C1084 0 1241 173 1241 402C1241 631 1080 761 931 769V784C1069 818 1183 913 1183 1099C1183 1319 1030 1490 714 1490H165ZM393 196V669H724C902 669 1015 554 1015 413C1015 289 929 196 715 196ZM393 845V1295H698C875 1295 959 1202 959 1080C959 937 843 845 692 845Z"/><path transform="translate(67.14 12.00) scale(0.00586 -0.00586)" d="M393 1490H165V0H393Z"/><path transform="translate(73.05 12.00) scale(0.00586 -0.00586)" d="M165 0H1068V196H393V1490H165Z"/><path transform="translate(82.47 12.00) scale(0.00586 -0.00586)" d="M393 1490H165V0H393Z"/><path transform="translate(88.38 12.00) scale(0.00586 -0.00586)" d="M650 0C1103 0 1366 281 1366 747C1366 1210 1103 1490 664 1490H165V0ZM393 200V1290H649C974 1290 1142 1097 1142 747C1142 394 974 200 637 200Z"/><path transform="translate(99.68 12.00) scale(0.00586 -0.00586)" d="M51 0H298L431 393H1017L1154 0H1401L861 1490H581ZM496 583 579 829C616 943 662 1098 720 1311C779 1100 824 948 864 829L950 583Z"/><path transform="translate(110.83 12.00) scale(0.00586 -0.00586)" d="M650 0C1103 0 1366 281 1366 747C1366 1210 1103 1490 664 1490H165V0ZM393 200V1290H649C974 1290 1142 1097 1142 747C1142 394 974 200 637 200Z"/><path transform="translate(122.13 12.00) scale(0.00586 -0.00586)" d="M165 0H1109V196H393V655H1053V850H393V1294H1103V1490H165Z"/><path transform="translate(138.25 12.00) scale(0.00586 -0.00586)" d="M165 0H1068V196H393V1490H165Z"/><path transform="translate(147.67 12.00) scale(0.00586 -0.00586)" d="M393 1490H165V0H393Z"/><path transform="translate(153.58 12.00) scale(0.00586 -0.00586)" d="M590 0H869L1401 1490H1154L872 661C835 548 789 395 731 183C672 391 625 548 587 661L297 1490H51Z"/><path transform="translate(164.73 12.00) scale(0.00586 -0.00586)" d="M165 0H393V563H697C701 563 706 563 710 563L1012 0H1271L943 602C1124 670 1215 822 1215 1022C1215 1297 1044 1490 699 1490H165ZM393 758V1295H673C893 1295 984 1190 984 1022C984 855 893 758 675 758Z"/><path transform="translate(175.15 12.00) scale(0.00586 -0.00586)" d="M165 0H1109V196H393V655H1053V850H393V1294H1103V1490H165Z"/></g></g></g>
+</svg>

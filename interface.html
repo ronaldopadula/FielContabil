@@ -1,0 +1,3726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiel Contábil</title>
+<!-- O ícone vai embutido: o sistema é uma página só, servida por um
+     programa de uma linha; um arquivo .ico à parte seria mais uma coisa
+     para perder na instalação. -->
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Fiel Cont%C3%A1bil"> <defs> <clipPath id="cabeca"> <path d="M32 12 C45 12 54 22 54 34 C54 46 45 55 32 55 C19 55 10 46 10 34 C10 22 19 12 32 12 Z"/> </clipPath> </defs> <rect width="64" height="64" rx="14" fill="#16233A"/> <path d="M21 21 C17 14 14 8 12 3 C21 7 28 14 32 21 Z" fill="#A4621F"/> <path d="M21 19 C18 14 16 10 14 7 C19 10 24 15 27 20 Z" fill="#F2DCB6"/> <path d="M45 15 C57 17 63 28 62 40 C61 49 53 56 45 52 C41 42 41 23 45 15 Z" fill="#A4621F"/> <path d="M32 12 C45 12 54 22 54 34 C54 46 45 55 32 55 C19 55 10 46 10 34 C10 22 19 12 32 12 Z" fill="#CE8438"/> <g clip-path="url(#cabeca)"> <path d="M6 24 C14 19 23 17 32 17 C41 17 50 19 58 24 L58 30 C50 25 41 23 32 23 C23 23 14 25 6 30 Z" fill="#5E8F38"/> <ellipse cx="32" cy="47" rx="14" ry="10" fill="#F2DCB6"/> </g> <circle cx="23" cy="36" r="3.4" fill="#2B1D12"/> <circle cx="41" cy="36" r="3.4" fill="#2B1D12"/> <path d="M27 44 C27 41 37 41 37 44 C37 47 35 49 32 49 C29 49 27 47 27 44 Z" fill="#2B1D12"/> </svg>'>
+<style>
+/* ---------------------------------------------------------------- paleta
+   O âmbar e o verde vêm do Fiel Contábil, aprofundados. Os originais eram o
+   #FFCC00 e o #669900, do conjunto "web-safe" de 2003: sobre branco o amarelo
+   dá 1,5:1 de contraste, ou seja, não serve para texto em lugar nenhum, e o
+   verde-limão briga com tudo que estiver ao lado.
+
+   Daí cada cor existir em duas versões, com papéis separados que não se
+   trocam: a clara é de PREENCHIMENTO (a marca, o marcador do menu, um selo) e
+   a escura é de TEXTO. O âmbar de marca dá 1,9:1 sobre papel e 8,2:1 sobre a
+   tinta do menu; o de texto dá 5,7:1 sobre papel. Usar um no lugar do outro é
+   o jeito mais rápido de produzir uma tela ilegível. */
+:root{
+  --tinta:#16233A; --tinta-2:#22334F; --tinta-m:#56647C;
+  --papel:#FFFFFF; --fundo:#EDF0F4; --linha:#DCE1E9; --linha-f:#C3CBD8;
+  --ambar:#EFB01C; --verde:#5E8F38; --verde-es:#3B6322;
+  --verde-marca:#8CC05C;   /* o verde que aguenta fundo escuro */
+  --verde-txt:#4E7C2E;
+  --latao:#8A5E0F; --latao-cl:#D7A32C;
+  --credito:#8A2F3E; --debito:#16233A; --neg:#9B2C2C;
+  --zebra:#F6F8FA; --realce:#FFF6E2;
+  --r:4px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",Times,serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --tinta:#0C1626; --tinta-2:#15233A; --tinta-m:#94A1B8;
+    --papel:#131C2B; --fundo:#0A1220; --linha:#24324A; --linha-f:#35465F;
+    --ambar:#EFB01C; --verde:#8CC05C; --verde-es:#5E8F38;
+    --verde-txt:#8CC05C;
+    --latao:#D7A32C; --latao-cl:#E8BE5E;
+    --credito:#E08A96; --debito:#D7DEEA; --neg:#F08080;
+    --zebra:#172233; --realce:#2A2416;
+  }
+  body{color:#D7DEEA}
+}
+*{box-sizing:border-box}
+/* o atributo hidden precisa vencer os display: das regras abaixo, senão
+   o item de menu que o papel não permite continua aparecendo */
+[hidden]{display:none !important}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--sans); font-size:14px; line-height:1.45;
+  background:var(--fundo); color:#1B2434;
+  display:grid; grid-template-columns:232px 1fr;
+}
+@media (prefers-color-scheme:dark){ body{color:#D7DEEA} }
+button,input,select{font:inherit;color:inherit}
+a{color:var(--latao)}
+:focus-visible{outline:2px solid var(--latao-cl);outline-offset:2px}
+
+/* ---------- navegação ---------- */
+nav{
+  background:var(--tinta); color:#C7D0DF; padding:20px 0 12px;
+  display:flex; flex-direction:column; min-height:100vh;
+  position:sticky; top:0; height:100vh;
+}
+.marca{padding:0 18px 16px; border-bottom:1px solid rgba(255,255,255,.1); margin-bottom:12px}
+/* A marca em cima, a empresa embaixo: quem está na tela precisa saber de quem
+   é a contabilidade aberta antes de saber em que programa está -- mais ainda
+   num escritório, onde a empresa troca e o programa não. */
+.marca .logo{display:flex;align-items:center;gap:9px}
+.marca .logo svg{display:block;height:30px;width:auto;flex:none}
+.marca .nome{display:block;font-family:var(--sans);font-size:15px;
+  font-weight:600;letter-spacing:.055em;color:#fff;line-height:1}
+/* O verde da marca, não o âmbar: o âmbar já é o disco do mascote ao lado, e
+   repetir a mesma cor nas duas peças apaga a estrutura de duas palavras que é
+   o que se reconhece de longe. Sobre a tinta do menu este verde dá 7,3:1. */
+.marca .nome i{font-style:normal;color:#8CC05C}
+.marca .sub{display:block;color:#8A99B2;font-size:9.5px;letter-spacing:.14em;
+  margin-top:3px;text-transform:uppercase}
+.marca b{
+  display:block; font-family:var(--serif); font-size:16px; font-weight:400;
+  color:#D8E0EC; letter-spacing:.01em; line-height:1.25; margin-top:13px;
+}
+.marca span{display:block;color:#8A99B2;font-size:11.5px;margin-top:4px}
+nav a.item{
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  padding:7px 20px; color:#C7D0DF; text-decoration:none; border-left:3px solid transparent;
+}
+nav a.item:hover{background:rgba(255,255,255,.055); color:#fff}
+nav a.item[aria-current="page"]{
+  background:rgba(255,255,255,.085); color:#fff; border-left-color:var(--latao-cl);
+}
+nav a.item small{color:#78889F;font-family:var(--mono);font-size:11px}
+.rodape{margin-top:auto; padding:14px 20px 0; border-top:1px solid rgba(255,255,255,.1);
+  color:#75849C; font-size:11.5px; line-height:1.5}
+
+/* ---------- estrutura ---------- */
+.coluna{min-width:0; display:flex; flex-direction:column}
+main{padding:26px 30px 60px; min-width:0; max-width:1500px}
+.titulo{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 4px}
+.titulo h1{font-family:var(--serif);font-weight:400;font-size:27px;margin:0;letter-spacing:.005em}
+.titulo .per{font-family:var(--mono);font-size:12.5px;color:var(--tinta-m)}
+.sub{color:var(--tinta-m);margin:0 0 20px;font-size:13px;max-width:72ch}
+
+.painel{background:var(--papel);border:1px solid var(--linha);border-radius:var(--r)}
+.barra{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;padding:13px 15px;
+  border-bottom:1px solid var(--linha)}
+.campo{display:flex;flex-direction:column;gap:4px}
+.campo label{font-size:11.5px;color:var(--tinta-m)}
+.campo input,.campo select{
+  background:var(--papel);border:1px solid var(--linha-f);border-radius:var(--r);
+  padding:5px 8px;min-width:120px;
+}
+.campo input[type=date],.campo input.cod{font-family:var(--mono);font-size:13px}
+.campo.cresce{flex:1;min-width:200px}
+.campo.cresce input{width:100%}
+button.acao{
+  background:var(--tinta);color:#fff;border:1px solid var(--tinta);border-radius:var(--r);
+  padding:6px 13px;cursor:pointer;
+}
+button.acao:hover{background:var(--tinta-2)}
+button.sec{background:transparent;color:var(--latao);border:1px solid var(--linha-f)}
+button.sec:hover{border-color:var(--latao);background:var(--realce)}
+@media (prefers-color-scheme:dark){ button.acao{background:var(--tinta-2);border-color:#2E405C} }
+
+/* ---------- tabelas ---------- */
+.rolagem{overflow:auto;max-height:calc(100vh - 250px)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{
+  position:sticky;top:0;z-index:2;background:var(--papel);
+  text-align:left;font-weight:600;font-size:11.5px;color:var(--tinta-m);
+  padding:9px 12px;border-bottom:1px solid var(--linha-f);white-space:nowrap;
+}
+tbody td{padding:5px 12px;border-bottom:1px solid var(--linha);vertical-align:top}
+tbody tr:nth-child(even){background:var(--zebra)}
+tbody tr.clicavel{cursor:pointer}
+tbody tr.clicavel:hover{background:var(--realce)}
+tfoot td{padding:9px 12px;border-top:2px solid var(--linha-f);font-weight:600;
+  position:sticky;bottom:0;background:var(--papel)}
+.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;
+  white-space:nowrap;font-size:12.5px}
+.cod{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.dt{font-family:var(--mono);font-size:12.5px;white-space:nowrap;color:var(--tinta-m)}
+.cre{color:var(--credito)}
+.neg{color:var(--neg)}
+.fraco{color:var(--tinta-m)}
+.sintetica{font-weight:600}
+.sintetica td{background:rgba(143,101,23,.055)}
+.hist{max-width:52ch;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12.5px}
+.vazio{padding:38px 16px;text-align:center;color:var(--tinta-m)}
+
+/* ---------- painel inicial ---------- */
+.cadeia{display:flex;flex-direction:column;gap:0}
+.exer{display:grid;grid-template-columns:76px 1fr repeat(4,minmax(96px,auto));
+  gap:16px;align-items:center;padding:15px;border-bottom:1px solid var(--linha)}
+.exer:last-child{border-bottom:none}
+.exer .ano{font-family:var(--serif);font-size:29px;color:var(--tinta);line-height:1}
+@media (prefers-color-scheme:dark){ .exer .ano{color:#E6EAF2} }
+.exer .per{font-family:var(--mono);font-size:11.5px;color:var(--tinta-m);display:block;margin-top:3px}
+.exer dl{margin:0;text-align:right}
+.exer dt{font-size:11px;color:var(--tinta-m);margin-bottom:2px}
+.exer dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px}
+.elo{display:flex;align-items:center;gap:9px;padding:0 15px 0 91px;height:22px;
+  color:var(--latao);font-size:11.5px}
+.elo i{display:block;width:1px;height:22px;background:var(--latao-cl);opacity:.5}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:1px;
+  background:var(--linha);border:1px solid var(--linha);border-radius:var(--r);overflow:hidden}
+.cel{background:var(--papel);padding:13px 15px}
+.cel dt{font-size:11.5px;color:var(--tinta-m)}
+.cel dd{margin:4px 0 0;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:19px}
+
+/* ---------- detalhe ---------- */
+dialog{border:none;border-radius:6px;padding:0;max-width:960px;width:92vw;
+  background:var(--papel);color:inherit;box-shadow:0 18px 50px rgba(10,18,32,.38)}
+dialog::backdrop{background:rgba(10,18,32,.52)}
+.dlg-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
+  padding:16px 18px;border-bottom:1px solid var(--linha)}
+.dlg-topo h2{margin:0;font-family:var(--serif);font-weight:400;font-size:19px}
+.dlg-topo p{margin:5px 0 0;font-size:12.5px;color:var(--tinta-m)}
+.fechar{background:none;border:none;font-size:22px;line-height:1;cursor:pointer;
+  color:var(--tinta-m);padding:0 4px}
+.dlg-corpo{max-height:68vh;overflow:auto}
+/* ---------- formulários de escrituração ---------- */
+.form-corpo{padding:16px}
+.linha-campos{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.campo textarea{background:var(--papel);border:1px solid var(--linha-f);
+  border-radius:var(--r);padding:7px 9px;font-family:var(--sans);resize:vertical;
+  min-height:62px;line-height:1.45}
+.campo .ajuda{font-size:11.5px;color:var(--tinta-m);margin-top:3px}
+table.editor{width:100%;border-collapse:collapse;margin-top:4px}
+table.editor th{text-align:left;font-size:11.5px;color:var(--tinta-m);font-weight:600;
+  padding:0 8px 5px 0;white-space:nowrap}
+table.editor td{padding:2px 8px 2px 0;vertical-align:top}
+table.editor tbody tr:nth-child(even){background:none}
+table.editor input,table.editor select{width:100%;background:var(--papel);
+  border:1px solid var(--linha-f);border-radius:var(--r);padding:5px 7px}
+table.editor input.cod,table.editor input.val{font-family:var(--mono);font-size:13px}
+table.editor input.val{text-align:right}
+table.editor .c-conta{width:155px}
+table.editor .c-dc{width:62px}
+table.editor .c-valor{width:140px}
+table.editor .c-x{width:30px}
+.nome-conta{font-size:11.5px;color:var(--tinta-m);padding:3px 0 0 2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:360px}
+.nome-conta.erro{color:var(--neg)}
+button.x{background:none;border:none;color:var(--tinta-m);cursor:pointer;
+  font-size:17px;line-height:1;padding:4px 6px}
+button.x:hover{color:var(--neg)}
+.somatorio{display:flex;gap:26px;align-items:baseline;flex-wrap:wrap;
+  padding:11px 16px;border-top:1px solid var(--linha);background:var(--zebra)}
+.somatorio dt{font-size:11.5px;color:var(--tinta-m)}
+.somatorio dd{margin:2px 0 0;font-family:var(--mono);font-variant-numeric:tabular-nums;
+  font-size:15px}
+.somatorio .fecha{color:var(--latao);font-weight:600}
+.somatorio .nao-fecha{color:var(--neg);font-weight:600}
+.acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:13px 16px;border-top:1px solid var(--linha)}
+.acoes .direita{margin-left:auto;display:flex;gap:10px}
+.aviso-erro{background:#FDF2F2;border:1px solid var(--neg);color:var(--neg);
+  border-radius:var(--r);padding:10px 13px;margin:0 16px 14px;font-size:13px}
+.aviso-erro ul{margin:5px 0 0;padding-left:19px}
+.aviso-ok{background:var(--realce);border:1px solid var(--latao-cl);
+  border-radius:var(--r);padding:10px 13px;margin:0 16px 14px;font-size:13px}
+@media (prefers-color-scheme:dark){ .aviso-erro{background:#2A1718} }
+.marca-estado{font-size:11px;padding:1px 7px;border-radius:9px;
+  border:1px solid var(--linha-f);color:var(--tinta-m);white-space:nowrap}
+.marca-estado.rascunho{border-color:var(--latao-cl);color:var(--latao)}
+tbody tr.inativa td{opacity:.52}
+/* ---------- livro diário ---------- */
+.lanc{border-bottom:1px solid var(--linha);padding:13px 16px;cursor:pointer}
+.lanc:last-child{border-bottom:none}
+.lanc:hover{background:var(--realce)}
+.lanc header{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap;margin-bottom:7px}
+.lanc header .dt{color:inherit}
+.lanc header .total{margin-left:auto;font-size:13.5px}
+.lanc header .neg{font-size:11.5px}
+table.partidas{width:auto;min-width:min(640px,100%);margin-left:14px}
+table.partidas td{border:none;padding:2px 12px 2px 0;vertical-align:baseline}
+table.partidas .dc{width:16px;color:var(--tinta-m);font-family:var(--mono);font-size:11.5px}
+table.partidas .cod{width:130px}
+table.partidas .num{width:130px}
+.lanc tbody tr:nth-child(even){background:none}
+.hist-lanc{margin:7px 0 0 14px;font-size:12.5px;line-height:1.5;max-width:104ch}
+.hist-lanc b{font-weight:600;color:var(--tinta-m);font-size:11.5px}
+.sub-titulo{font-family:var(--serif);font-weight:400;font-size:19px;margin:30px 0 10px}
+.fundamento{padding:13px 18px;background:var(--realce);
+  border-bottom:1px solid var(--linha)}
+.fundamento h3{margin:0 0 5px;font-size:11.5px;font-weight:600;color:var(--tinta-m)}
+.fundamento p{margin:0;font-size:13px;line-height:1.5;max-width:92ch}
+.paginacao{display:flex;gap:10px;align-items:center;justify-content:flex-end;
+  padding:11px 15px;border-top:1px solid var(--linha);font-size:12.5px;color:var(--tinta-m)}
+.paginacao button{background:none;border:1px solid var(--linha-f);border-radius:var(--r);
+  padding:4px 11px;cursor:pointer}
+.paginacao button:disabled{opacity:.4;cursor:default}
+.aviso{background:var(--realce);border:1px solid var(--latao-cl);border-radius:var(--r);
+  padding:9px 13px;font-size:12.5px;margin-bottom:16px}
+.abas{display:flex;gap:2px;margin-bottom:-1px}
+.abas button{background:transparent;border:1px solid transparent;border-bottom:none;
+  padding:7px 15px;cursor:pointer;border-radius:var(--r) var(--r) 0 0;color:var(--tinta-m)}
+.abas button[aria-selected=true]{background:var(--papel);border-color:var(--linha);
+  color:inherit;font-weight:600}
+@media (max-width:860px){
+  body{grid-template-columns:1fr}
+  nav{position:static;height:auto;min-height:0}
+  .porta-caixa{margin:24px 16px;padding:28px 22px}
+  main{padding:18px 15px 50px}
+  .exer{grid-template-columns:62px 1fr;row-gap:10px}
+}
+
+/* ---------- porta de entrada ---------- */
+#porta{
+  position:fixed; inset:0; z-index:90; background:var(--tinta);
+  display:none; place-items:center; overflow:auto;
+}
+#porta.aberta{display:grid}
+.porta-caixa{
+  background:var(--papel); border-radius:var(--r); padding:34px 32px;
+  width:min(420px,calc(100vw - 32px)); margin:32px;
+  box-shadow:0 18px 50px rgba(0,0,0,.34);
+}
+.porta-caixa h1{
+  font-family:var(--serif); font-weight:400; font-size:25px; margin:0 0 4px;
+  line-height:1.2;
+}
+/* O mascote só aparece aqui, na entrada. Dentro do sistema ele some: uma
+   contabilidade aberta não é lugar de personagem, é lugar de número. */
+.porta-marca{display:flex;flex-direction:column;align-items:center;
+  margin:-6px 0 20px}
+.porta-marca svg{display:block;height:84px;width:auto}
+.porta-marca .nome{font-size:17px;font-weight:600;letter-spacing:.09em;
+  color:var(--tinta);margin-top:12px}
+.porta-marca .nome i{font-style:normal;color:var(--verde-txt)}
+.porta-marca .sub{font-size:9.5px;letter-spacing:.17em;color:var(--tinta-m);
+  text-transform:uppercase;margin-top:4px}
+.porta-caixa .sub{color:var(--tinta-m); font-size:13px; margin:0 0 22px}
+.porta-caixa .campo{margin-bottom:14px}
+.porta-caixa input{
+  width:100%; padding:9px 11px; border:1px solid var(--linha-f);
+  border-radius:var(--r); background:var(--papel);
+}
+.porta-caixa button{
+  width:100%; margin-top:6px; padding:10px; border:0; border-radius:var(--r);
+  background:var(--tinta); color:#fff; cursor:pointer; font-weight:600;
+}
+.porta-caixa button:hover{background:var(--tinta-2)}
+.seletor{display:flex;flex-direction:column;gap:8px;margin:4px 0 2px}
+.seletor button{
+  width:100%;display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:12px 14px;border:1px solid var(--linha-f);
+  border-radius:var(--r);background:var(--papel);color:var(--tinta);
+  cursor:pointer;font-weight:600;text-align:left;
+}
+.seletor button:hover{border-color:var(--latao);background:var(--realce)}
+.seletor button small{font-weight:400;color:var(--tinta-m);font-size:11.5px;
+  font-family:var(--mono)}
+.seletor .nenhuma{padding:14px;border:1px dashed var(--linha-f);
+  border-radius:var(--r);color:var(--tinta-m);font-size:13px;line-height:1.5}
+.porta-caixa .secundario{
+  width:100%;margin-top:10px;background:transparent;color:var(--latao);
+  border:1px solid var(--linha-f);font-weight:500;
+}
+.porta-caixa .secundario:hover{background:var(--realce);
+  border-color:var(--latao);color:var(--latao)}
+/* Faixa da demonstracao: fica no alto do conteudo o tempo todo, sem
+   botao de fechar. Um aviso que se fecha e um aviso que some, e quem
+   abrir o sistema na semana seguinte precisa ver que aquilo e ficticio
+   antes de digitar qualquer coisa. */
+#faixa-demo{
+  position:sticky; top:0; z-index:40;
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding:10px 22px; background:#8A5200; color:#fff;
+  font-size:14px; border-bottom:2px solid #5E3700}
+#faixa-demo[hidden]{display:none}
+#faixa-demo span{flex:1; min-width:280px}
+#faixa-demo button{
+  background:rgba(255,255,255,.16); color:#fff; cursor:pointer;
+  border:1px solid rgba(255,255,255,.5); border-radius:6px;
+  padding:5px 12px; font:inherit}
+#faixa-demo button:hover{background:rgba(255,255,255,.28)}
+.porta-demo{margin:18px 0 4px; text-align:center}
+.porta-demo button.elo{
+  background:none; border:0; padding:0; cursor:pointer; font:inherit;
+  color:var(--elo,#8A5200); text-decoration:underline}
+.porta-demo small{display:block; margin-top:7px; color:#5B6676;
+  font-size:13px; line-height:1.45; text-align:left}
+.demo-quem{width:100%; border-collapse:collapse; margin-top:4px}
+.demo-quem td{padding:5px 6px; border-bottom:1px solid #E4E8EE;
+  font-size:14px; vertical-align:top}
+/* O comprovante do lancamento recem-escriturado: fica na tela ate a
+   pessoa fecha-lo ou sair. Uma confirmacao que some sozinha nao confirma
+   nada -- e foi assim que o sistema passou a parecer quebrado. */
+.comprovante{
+  border:1px solid #BBD4BB; border-left:4px solid #3F7A3F;
+  border-radius:var(--r); background:#F4FAF4; padding:12px 14px;
+  margin-bottom:18px}
+@media (prefers-color-scheme:dark){
+  .comprovante{background:#16251A; border-color:#2F5234}}
+.comp-topo{display:flex; align-items:flex-start; gap:12px}
+.comp-topo > div{flex:1}
+.comp-topo .x{background:none;border:0;font-size:20px;line-height:1;
+  cursor:pointer;color:var(--tinta-m);padding:0 2px}
+.comp-cab{display:flex; gap:16px; flex-wrap:wrap; margin-top:8px;
+  font-size:13px}
+.comp-hist{margin:6px 0 10px; font-size:13.5px; max-width:80ch}
+.comp-part{width:100%; border-collapse:collapse; font-size:13.5px}
+.comp-part td{padding:4px 6px; border-top:1px solid #D7E6D7}
+.comp-part td.num{text-align:right; font-family:var(--mono); width:120px}
+.comp-soma td{font-weight:600; border-top:2px solid #BBD4BB}
+.comp-acoes{display:flex; gap:9px; margin-top:11px; flex-wrap:wrap}
+.nota-corpo{white-space:pre-wrap; font-size:13.5px; margin:4px 0 8px;
+  max-width:88ch}
+.marca-linha{align-items:flex-end}
+/* Era ".marca" e colidia com a marca da barra lateral, definida bem acima:
+   esta regra vinha depois e vencia, achatando o bloco do nome do sistema
+   sobre o nome da empresa em TODAS as telas. */
+.marca-campo{display:flex; gap:6px; align-items:center; font-size:12.5px;
+  color:var(--tinta-m)}
+.bloco-livro{border-top:1px solid var(--linha); padding:14px 15px}
+.bloco-livro .bloco-topo{margin-bottom:9px}
+.bloco-livro h2{font-size:15px; margin:0}
+.acoes-livro{display:flex; gap:9px; align-items:center; flex-wrap:wrap}
+.acoes-livro .ajuda{flex:1; min-width:240px}
+.escr-troca{margin:10px 18px 0}
+.escr-troca button{
+  width:100%;padding:7px 10px;border-radius:var(--r);cursor:pointer;
+  background:rgba(255,255,255,.07);color:#C7D0DF;
+  border:1px solid rgba(255,255,255,.14);font-size:12px;
+}
+.escr-troca button:hover{background:rgba(255,255,255,.13);color:#fff}
+.porta-nota{
+  margin-top:20px; padding-top:16px; border-top:1px solid var(--linha);
+  color:var(--tinta-m); font-size:12px; line-height:1.5;
+}
+
+/* ---------- identificação de quem está na sessão ---------- */
+.eu{
+  margin:auto 20px 10px; padding:12px 0 0;
+  border-top:1px solid rgba(255,255,255,.1); font-size:12px;
+}
+.eu b{display:block; color:#fff; font-weight:600; font-size:13px}
+.eu span{color:#8A99B2}
+.eu button{
+  margin-top:7px; background:none; border:1px solid rgba(255,255,255,.2);
+  color:#C7D0DF; border-radius:var(--r); padding:3px 9px; cursor:pointer;
+  font-size:12px;
+}
+.eu button:hover{border-color:var(--latao-cl); color:#fff}
+
+/* ---------- amarração ao plano referencial ---------- */
+.ref-caixa{border:1px solid var(--linha); border-radius:var(--r); padding:12px}
+.ref-achados{max-height:216px; overflow:auto; margin-top:9px}
+.ref-item{
+  display:block; width:100%; text-align:left; padding:8px 10px;
+  border:1px solid transparent; border-radius:var(--r); background:none;
+  cursor:pointer; border-bottom:1px solid var(--linha);
+}
+.ref-item:hover{background:var(--realce)}
+.ref-item[aria-pressed="true"]{border-color:var(--latao); background:var(--realce)}
+.ref-item b{font-family:var(--mono); font-size:12px; color:var(--latao)}
+.ref-item i{display:block; font-style:normal; margin-top:1px}
+.ref-item small{
+  display:block; color:var(--tinta-m); font-size:11.5px; margin-top:3px;
+  line-height:1.4;
+}
+.ref-escolhida{
+  padding:10px 12px; background:var(--realce); border-radius:var(--r);
+  border:1px solid var(--latao-cl); margin-bottom:10px;
+}
+.ficha{display:grid; gap:1px; background:var(--linha); border-radius:var(--r); overflow:hidden}
+.ficha div{display:flex; justify-content:space-between; gap:14px; background:var(--papel); padding:7px 11px}
+.ficha dt{color:var(--tinta-m)}
+.selo{
+  display:inline-block; padding:1px 7px; border-radius:9px; font-size:11px;
+  background:var(--fundo); color:var(--tinta-m); border:1px solid var(--linha-f);
+}
+.selo.certo{background:#E8F3EA; border-color:#9CC3A5; color:#265C33}
+.selo.alerta{background:var(--realce); border-color:var(--latao-cl); color:var(--latao)}
+@media (prefers-color-scheme:dark){
+  .selo.certo{background:#15301C; border-color:#2F5C3A; color:#8FC89C}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="marca">
+    <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Fiel Contábil"> <defs> <clipPath id="nav-cabeca"> <path d="M32 12 C45 12 54 22 54 34 C54 46 45 55 32 55 C19 55 10 46 10 34 C10 22 19 12 32 12 Z"/> </clipPath> </defs> <rect width="64" height="64" rx="14" fill="#16233A"/> <path d="M21 21 C17 14 14 8 12 3 C21 7 28 14 32 21 Z" fill="#A4621F"/> <path d="M21 19 C18 14 16 10 14 7 C19 10 24 15 27 20 Z" fill="#F2DCB6"/> <path d="M45 15 C57 17 63 28 62 40 C61 49 53 56 45 52 C41 42 41 23 45 15 Z" fill="#A4621F"/> <path d="M32 12 C45 12 54 22 54 34 C54 46 45 55 32 55 C19 55 10 46 10 34 C10 22 19 12 32 12 Z" fill="#CE8438"/> <g clip-path="url(#nav-cabeca)"> <path d="M6 24 C14 19 23 17 32 17 C41 17 50 19 58 24 L58 30 C50 25 41 23 32 23 C23 23 14 25 6 30 Z" fill="#5E8F38"/> <ellipse cx="32" cy="47" rx="14" ry="10" fill="#F2DCB6"/> </g> <circle cx="23" cy="36" r="3.4" fill="#2B1D12"/> <circle cx="41" cy="36" r="3.4" fill="#2B1D12"/> <path d="M27 44 C27 41 37 41 37 44 C37 47 35 49 32 49 C29 49 27 47 27 44 Z" fill="#2B1D12"/> </svg>
+      <span><span class="nome">FIEL<i> CONTÁBIL</i></span>
+      <span class="sub">Contabilidade livre</span></span>
+    </div>
+    <b id="marca-empresa"></b>
+    <span id="marca-sub"></span>
+  </div>
+  <a class="item" href="#/painel">Painel</a>
+  <a class="item" href="#/plano">Plano de contas</a>
+  <a class="item" href="#/razao">Razão</a>
+  <a class="item" href="#/balancete">Balancete</a>
+  <a class="item" href="#/diario">Diário</a>
+  <a class="item" href="#/escriturar">Escriturar <small id="nav-rasc"></small></a>
+  <a class="item" href="#/modelos">Modelos</a>
+  <a class="item" href="#/rotinas">Rotinas</a>
+  <a class="item" href="#/demonstracoes">Demonstrações</a>
+  <a class="item" href="#/busca">Busca</a>
+  <a class="item" href="#/empresa" data-exige="configurar">Empresa</a>
+  <a class="item" href="#/participantes" data-exige="configurar">Participantes</a>
+  <a class="item" href="#/acesso" data-exige="usuario">Acesso e assinatura</a>
+  <a class="item" href="#/escritorio" id="nav-escritorio" hidden>Escritório</a>
+  <div class="escr-troca" id="escr-troca" hidden></div>
+  <div class="eu" id="eu" hidden></div>
+  <div class="rodape" id="rodape"></div>
+</nav>
+<!-- A faixa e o conteudo dividem a segunda coluna do grid: a faixa
+     sozinha entre <nav> e <main> viraria o item da coluna e empurraria o
+     conteudo para fora da tela. -->
+<div class="coluna">
+  <div id="faixa-demo" hidden>
+    <span><b>Base de demonstração.</b> Empresas, pessoas e números são
+      inventados: isto não serve para escriturar nem para gerar ECD de
+      verdade.</span>
+    <button onclick="sairDemonstracao()">Sair da demonstração</button>
+  </div>
+  <main id="tela"></main>
+</div>
+
+<div id="porta"><div class="porta-caixa" id="porta-caixa"></div></div>
+
+<dialog id="dlg">
+  <div class="dlg-topo">
+    <div><h2 id="dlg-tit"></h2><p id="dlg-sub"></p></div>
+    <button class="fechar" onclick="dlg.close()" aria-label="Fechar">&times;</button>
+  </div>
+  <div class="dlg-corpo" id="dlg-corpo"></div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const tela = $('#tela'), dlg = $('#dlg');
+const nf = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ni = new Intl.NumberFormat('pt-BR');
+let CONTAS = [];
+
+const money = v => (v===null||v===undefined||v==='') ? '' : nf.format(v);
+const data = d => d ? d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4) : '';
+const esc = s => (s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api = async (r,p={}) => (await fetch('/api/'+r+'?'+new URLSearchParams(p))).json();
+
+/* escrita: devolve o corpo mesmo quando o servidor recusa, para exibir o motivo */
+async function enviar(rota, corpo){
+  try{
+    const r = await fetch('/api/'+rota, {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify(corpo)});
+    return await r.json();
+  }catch(e){ return {erro:'Não foi possível falar com o sistema: '+e.message}; }
+}
+
+/* ===================================================== sessão e permissões */
+let EU = null, PODE = [], PAPEIS = {}, OPERACOES = {};
+const podeFazer = op => PODE.includes(op);
+
+let EMPRESA_OK = true;
+/* O período dos exercícios cadastrados. As telas que não recebem data partem
+   daqui, e não de datas escritas no código: cada empresa tem os seus. */
+let PERIODO = {de:'', ate:''}, EXERCICIOS = [], PARTICIPANTES = [];
+/* O exercício aberto: é o período que o balancete e o diário mostram por
+   omissão, porque é nele que se está trabalhando. */
+const exAberto = () => {
+  const a = CFG.exercicio_aberto;
+  const x = EXERCICIOS.find(e => e.ano === a) || EXERCICIOS[EXERCICIOS.length-1];
+  return x ? {de:x.dt_ini, ate:x.dt_fim} : {de:a+'-01-01', ate:a+'-12-31'};
+};
+async function carregaSessao(){
+  const d = await api('sessao');
+  EU = d.usuario || null;
+  PODE = d.permissoes || [];
+  PAPEIS = d.papeis || {};
+  OPERACOES = d.operacoes || {};
+  EMPRESA_OK = d.empresa_cadastrada !== false;
+  if(d.periodo) PERIODO = d.periodo;
+  const m = $('#marca-empresa');
+  if(m) m.innerHTML = d.empresa_nome
+    ? esc(d.empresa_nome).replace(/ (S\.A\.?|LTDA\.?)/i,'<br>$1')
+    : '<span style="opacity:.6">Empresa não cadastrada</span>';
+  const eu = $('#eu');
+  if(EU){
+    eu.hidden = false;
+    eu.innerHTML = `<b>${esc(EU.nome)}</b>
+      <span>${esc((PAPEIS[EU.papel]||{}).nome || EU.papel)}</span>
+      <button onclick="sair()">Sair</button>`;
+  }else{
+    eu.hidden = true;
+  }
+  /* esconde do menu o que este papel não pode */
+  document.querySelectorAll('nav a.item[data-exige]').forEach(a=>{
+    a.hidden = !podeFazer(a.dataset.exige);
+  });
+  return d;
+}
+
+function porta(html){
+  $('#porta-caixa').innerHTML = html;
+  $('#porta').classList.add('aberta');
+}
+
+
+/* ================================================== modo escritório
+   O sistema atende de dois jeitos, e quem instala escolhe:
+
+     empresa      uma contabilidade só, nesta pasta. É o caso de quem
+                  escritura a própria empresa.
+     escritório   várias empresas, um cadastro de usuários, e a
+                  contabilidade de cada cliente em arquivo próprio.
+
+   No modo escritório ninguém entra direto numa contabilidade: entra no
+   escritório e ESCOLHE a empresa. Enquanto não escolher, nenhuma base de
+   empresa é aberta -- é o que faz o isolamento valer também aqui na tela. */
+let MODO = 'empresa', ESCR = null;
+
+async function carregaEscritorio(){
+  ESCR = await api('escritorio');
+  MODO = ESCR && ESCR.modo === 'empresa' ? 'empresa' : 'escritorio';
+  return ESCR;
+}
+
+function pintaEu(){
+  const eu = $('#eu');
+  if(!eu) return;
+  if(EU){
+    eu.hidden = false;
+    eu.innerHTML = `<b>${esc(EU.nome)}</b>
+      <span>${esc((PAPEIS[EU.papel]||{}).nome || EU.papel)}</span>
+      <button onclick="sair()">Sair</button>`;
+  } else { eu.hidden = true; }
+}
+
+
+/* A escolha do modo, na instalação nova. Antes disso o sistema decidia
+   sozinho por um arquivo existir, o que é detalhe de implementação e não
+   escolha de ninguém. */
+function telaEscolheModo(){
+  porta(`${MARCA_PORTA}
+    <h1>Como você vai usar?</h1>
+    <p class="sub">Esta escolha é feita uma vez. Ela define onde a
+      contabilidade fica guardada.</p>
+    <div id="porta-msg"></div>
+    <div class="seletor">
+      <button onclick="defineModo('empresa')">
+        <span>Empresa única
+          <small style="display:block">Uma contabilidade só, nesta pasta.
+            É o caso de quem escritura a própria empresa.</small></span>
+      </button>
+      <button onclick="defineModo('escritorio')">
+        <span>Escritório de contabilidade
+          <small style="display:block">Várias empresas, um cadastro de
+            usuários, e a contabilidade de cada cliente em arquivo
+            próprio.</small></span>
+      </button>
+    </div>
+    ${(ESCR||{}).pode_demonstrar ? `
+    <div class="porta-demo">
+      <button class="elo" onclick="defineModo('demonstracao')">Só quero ver
+        como funciona</button>
+      <small>Abre um escritório de demonstração com empresas inventadas, numa
+        pasta à parte. Nada do que você fizer lá entra na sua contabilidade,
+        e esta pergunta continua esperando quando você sair.</small>
+    </div>` : ''}
+    <p class="porta-nota">Dá para começar como empresa única e criar um
+      escritório depois, numa pasta separada. O que não se faz é converter
+      uma coisa na outra com um botão: isso seria mover contabilidade de
+      lugar.</p>`);
+}
+
+/* A porta da demonstração: quem entra precisa saber como entrar. */
+function telaEntrarDemo(d){
+  const quem = (d.entrar||[]).map(u=>`
+    <tr><td class="cod">${esc(u.login)}</td>
+        <td>${esc(u.nome)}</td>
+        <td class="ajuda">${esc(u.alcance||'')}</td></tr>`).join('');
+  porta(`${MARCA_PORTA}
+    <h1>Demonstração</h1>
+    <p class="sub">Empresas, pessoas e números inventados. Entre como um
+      destes e depois como outro: a lista de empresas muda, e é isso que o
+      isolamento quer dizer.</p>
+    <div id="porta-msg"></div>
+    <table class="demo-quem"><tbody>${quem}</tbody></table>
+    <p class="sub" style="margin-top:14px">Senha de todos:
+      <b class="cod">${esc(d.senha||'')}</b></p>
+    <button class="acao" style="width:100%;margin-top:6px"
+      onclick="carregaEscritorio().then(abrirEscritorio)">Entrar</button>
+    <p class="porta-nota">A demonstração fica na pasta
+      <span class="cod">demonstracao/</span>. Sua contabilidade de verdade
+      não começou: ao sair, o sistema volta a perguntar como você vai
+      usá-lo.</p>`);
+}
+
+async function defineModo(modo){
+  $('#porta-caixa').querySelectorAll('button').forEach(b=>b.disabled = true);
+  portaMsg({demonstracao:'Montando a demonstração…',
+            escritorio:'Criando o escritório…'}[modo]
+           || 'Criando a base, com o plano referencial da Receita…');
+  $('#porta-msg').firstElementChild.className = 'aviso-ok';
+  const r = await enviar('escritorio/modo', {modo});
+  if(r.erro){
+    $('#porta-caixa').querySelectorAll('button').forEach(b=>b.disabled = false);
+    return portaMsg(r.erro, r.erros);
+  }
+  if(r.demonstracao) return telaEntrarDemo(r);
+  await carregaEscritorio();
+  if(MODO === 'escritorio') return abrirEscritorio();
+  const s = await carregaSessao();
+  return telaPrimeiroAcesso();
+}
+
+async function sairDemonstracao(){
+  const r = await enviar('escritorio/sair-demonstracao', {});
+  if(r.erro) return mostra('erro', r.erro);
+  EU = null; PODE = []; ESCR = null; MODO = 'empresa';
+  await carregaEscritorio();
+  return telaEscolheModo();
+}
+
+/* A porta do escritório: escolher de quem é a contabilidade que se vai abrir */
+function telaSeletor(){
+  const e = ESCR || {};
+  const lista = e.minhas_empresas || [];
+  const nome = (e.escritorio||{}).nome || '';
+  porta(`${MARCA_PORTA}
+    ${nome?`<p class="sub" style="text-align:center;margin:-12px 0 18px">${esc(nome)}</p>`:''}
+    <h1>Escolha a empresa</h1>
+    <p class="sub">A contabilidade de cada empresa fica num arquivo próprio.
+      Só a que for escolhida é aberta.</p>
+    <div id="porta-msg"></div>
+    <div class="seletor">
+      ${lista.length ? lista.map(x=>`
+        <button onclick="abreEmpresa(${x.id})">
+          <span>${esc(x.apelido)}
+            ${x.nome&&x.nome!==x.apelido?`<small style="display:block">${esc(x.nome)}</small>`:''}
+          </span>
+          <small>${esc((PAPEIS[x.papel]||{}).nome||x.papel)}</small>
+        </button>`).join('')
+      : `<div class="nenhuma">Você ainda não tem acesso a nenhuma empresa.
+          ${e.administra?'Cadastre uma em <b>Administrar o escritório</b>.'
+                        :'Peça ao administrador do escritório.'}</div>`}
+    </div>
+    ${e.administra?`<button class="secundario" onclick="telaAdmin()">
+        Administrar o escritório</button>`:''}
+    <button class="secundario" onclick="sair()">Sair</button>`);
+}
+
+async function abreEmpresa(id){
+  const r = await enviar('escritorio/abrir', {empresa_id: id});
+  if(r.erro) return portaMsg(r.erro, r.erros);
+  $('#porta').classList.remove('aberta');
+  await carregaEscritorio();
+  await carregaSessao();
+  await recarregaConfig();
+  pintaBarraEscritorio();
+  location.hash = '#/painel';
+  if(!levaAoCadastro()) render();
+}
+
+function pintaBarraEscritorio(){
+  const f = $('#faixa-demo');
+  if(f) f.hidden = !(ESCR && ESCR.demonstracao);
+  const t = $('#escr-troca');
+  if(!t) return;
+  t.hidden = MODO !== 'escritorio';
+  if(MODO === 'escritorio')
+    t.innerHTML = `<button onclick="trocarEmpresa()">Trocar de empresa</button>`;
+  const a = $('#nav-escritorio');
+  if(a) a.hidden = !(MODO === 'escritorio' && ESCR && ESCR.administra);
+}
+
+async function trocarEmpresa(){
+  await enviar('escritorio/fechar', {});
+  await carregaEscritorio();
+  tela.innerHTML = '';
+  telaSeletor();
+}
+
+function telaAdmin(){
+  $('#porta').classList.remove('aberta');
+  location.hash = '#/escritorio';
+  render();
+}
+
+async function abrirEscritorio(){
+  if(!ESCR.instalado) return telaPrimeiroAcesso(true);
+  EU = ESCR.usuario || null;
+  PAPEIS = ESCR.papeis || {};
+  OPERACOES = ESCR.operacoes || {};
+  PODE = ESCR.permissoes || [];
+  pintaEu();
+  pintaBarraEscritorio();
+  if(!EU) return telaEntrar(null, (ESCR.escritorio||{}).nome);
+  if(!ESCR.empresa_aberta) return telaSeletor();
+  $('#porta').classList.remove('aberta');
+  await carregaSessao();
+  await recarregaConfig();
+  if(!levaAoCadastro()) render();
+}
+
+/* A marca na porta: as duas telas de entrada mostram o mascote; o resto do
+   sistema, não. */
+const MARCA_PORTA = `<div class="porta-marca"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="O caramelo guarda-livros"> <style> .p-t{fill:none;stroke:#2B1D12;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round} .p-t2{fill:none;stroke:#2B1D12;stroke-width:3;stroke-linecap:round;stroke-linejoin:round} .p-pelo{fill:#CE8438} .p-pelo-cl{fill:#F2DCB6} .p-escuro{fill:#2B1D12} </style> <circle cx="120" cy="114" r="96" fill="#16233A"/> <ellipse cx="120" cy="207" rx="62" ry="9" fill="#0A1220" opacity=".55"/> <g id="p-cao"> <path class="p-pelo" d="M158 184 C176 182 190 168 192 148 C193 138 186 134 182 142 C178 158 170 170 156 174 Z"/> <path class="p-pelo-cl" d="M186 142 C190 136 193 139 192 148 C191 155 189 161 186 166 C187 157 187 148 186 142 Z"/> <path class="p-t" d="M158 184 C176 182 190 168 192 148 C193 138 186 134 182 142 C178 158 170 170 156 174"/> <path class="p-pelo" d="M102 142 C92 154 86 170 86 186 C86 198 95 204 108 204 L146 204 C158 204 164 196 163 182 C161 166 154 152 144 142 Z"/> <path class="p-pelo-cl" d="M120 150 C132 150 140 166 140 182 C140 196 132 204 120 204 C108 204 100 196 100 182 C100 166 108 150 120 150 Z"/> <path class="p-t" d="M102 144 C92 156 86 170 86 186 C86 198 95 204 108 204 L146 204 C158 204 164 196 163 182 C161 166 154 152 144 142"/> <g id="p-livro"> <path d="M22 184 L22 205 C34 200 49 200 59 205 L59 184 C49 179 34 179 22 184 Z" fill="#F7F0E2"/> <path d="M59 184 L59 205 C69 200 84 200 96 205 L96 184 C84 179 69 179 59 184 Z" fill="#F7F0E2"/> <path class="p-t" d="M22 184 L22 205 C34 200 49 200 59 205 C69 200 84 200 96 205 L96 184 C84 179 69 179 59 184 C49 179 34 179 22 184 Z"/> <path class="p-t" d="M59 184 L59 205"/> <path class="p-t2" d="M29 190 L52 190 M29 196 L48 196 M67 190 L89 190" opacity=".4"/> </g> <path class="p-pelo" d="M98 174 C95 184 95 196 98 201 C101 205 113 205 116 201 C119 196 117 184 114 174 Z"/> <path class="p-pelo-cl" d="M96 192 C95 196 96 200 98 201 C101 205 113 205 116 201 C118 200 119 196 118 192 Z"/> <path class="p-t" d="M98 174 C95 184 95 196 98 201 C101 205 113 205 116 201 C119 196 117 184 114 174"/> <path class="p-t2" d="M102 200 L102 203 M109 200 L109 203"/> <path d="M97 174 C101 172 112 172 115 174 L116 182 C112 180 100 180 96 182 Z" fill="#3B6322"/> <path class="p-t2" d="M97 174 C101 172 112 172 115 174 L116 182 C112 180 100 180 96 182 Z"/> <path class="p-pelo" d="M128 174 C125 184 125 196 128 201 C131 205 143 205 146 201 C149 196 147 184 144 174 Z"/> <path class="p-pelo-cl" d="M126 192 C125 196 126 200 128 201 C131 205 143 205 146 201 C148 200 149 196 148 192 Z"/> <path class="p-t" d="M128 174 C125 184 125 196 128 201 C131 205 143 205 146 201 C149 196 147 184 144 174"/> <path class="p-t2" d="M132 200 L132 203 M139 200 L139 203"/> <path d="M127 174 C131 172 142 172 145 174 L146 182 C142 180 130 180 126 182 Z" fill="#3B6322"/> <path class="p-t2" d="M127 174 C131 172 142 172 145 174 L146 182 C142 180 130 180 126 182 Z"/> <g transform="rotate(13 174 60)"> <rect x="167" y="16" width="14" height="52" rx="1.5" fill="#E8B22E"/> <path d="M167 16 L181 16 L181 27 L167 27 Z" fill="#C9586A"/> <path d="M167 68 L181 68 L174 84 Z" fill="#F2DCB6"/> <path d="M170.5 76 L177.5 76 L174 84 Z" fill="#2B1D12"/> <path class="p-t2" d="M167 16 L167 68 L174 84 L181 68 L181 16 Z"/> <path class="p-t2" d="M167 27 L181 27"/> </g> <path class="p-pelo" d="M150 56 C166 58 178 72 181 90 C184 108 176 120 163 117 C154 102 148 74 150 56 Z"/> <path class="p-t" d="M150 56 C166 58 178 72 181 90 C184 108 176 120 163 117 C156 114 150 104 147 90"/> <path class="p-pelo" d="M92 62 C84 46 76 30 72 18 C86 24 100 36 108 52 Z"/> <path class="p-pelo-cl" d="M92 56 C88 46 84 37 81 30 C88 35 96 43 100 52 Z"/> <path class="p-t" d="M92 62 C84 46 76 30 72 18 C86 24 100 36 108 52"/> <path class="p-pelo" d="M120 46 C148 46 166 68 166 96 C166 122 148 143 120 143 C92 143 74 122 74 96 C74 68 92 46 120 46 Z"/> <path class="p-t" d="M120 46 C148 46 166 68 166 96 C166 122 148 143 120 143 C92 143 74 122 74 96 C74 68 92 46 120 46 Z"/> <path class="p-pelo-cl" d="M120 100 C139 100 153 110 153 124 C153 137 139 146 120 146 C101 146 87 137 87 124 C87 110 101 100 120 100 Z"/> <path class="p-t" d="M120 100 C139 100 153 110 153 124 C153 137 139 146 120 146 C101 146 87 137 87 124 C87 110 101 100 120 100 Z"/> <path class="p-escuro" d="M110 110 C110 105 130 105 130 110 C130 116 126 120 120 120 C114 120 110 116 110 110 Z"/> <path class="p-t2" d="M120 120 L120 127"/> <path class="p-t2" d="M120 127 C115 133 108 132 106 127 M120 127 C125 133 132 132 134 127"/> <circle cx="99" cy="99" r="9" fill="#F7F2E8"/> <circle cx="99" cy="99" r="6" class="p-escuro"/> <circle cx="101.4" cy="96.4" r="2.2" fill="#fff"/> <circle cx="144" cy="99" r="9" fill="#F7F2E8"/> <circle cx="144" cy="99" r="6" class="p-escuro"/> <circle cx="146.4" cy="96.4" r="2.2" fill="#fff"/> <ellipse cx="97" cy="85" rx="7" ry="4" class="p-pelo-cl" opacity=".9"/> <ellipse cx="146" cy="85" rx="7" ry="4" class="p-pelo-cl" opacity=".9"/> <path d="M80 72 C93 65 106 63 120 63 C134 63 147 65 160 72 C159 81 143 88 120 88 C97 88 81 81 80 72 Z" fill="#5E8F38"/> <path d="M80 72 C93 65 106 63 120 63 C134 63 147 65 160 72 C159 76 152 80 141 83 C134 79 127 77 120 77 C113 77 106 79 99 83 C88 80 81 76 80 72 Z" fill="#8CC05C" opacity=".75"/> <path class="p-t" d="M80 72 C93 65 106 63 120 63 C134 63 147 65 160 72 C159 81 143 88 120 88 C97 88 81 81 80 72 Z"/> <path d="M80 64 C93 57 106 55 120 55 C134 55 147 57 160 64 L160 72 C147 65 134 63 120 63 C106 63 93 65 80 72 Z" fill="#3B6322"/> <path class="p-t" d="M80 64 C93 57 106 55 120 55 C134 55 147 57 160 64 L160 72 C147 65 134 63 120 63 C106 63 93 65 80 72 Z"/> </g> </svg>
+  <span class="nome">FIEL<i> CONTÁBIL</i></span>
+  <span class="sub">Contabilidade livre</span></div>`;
+
+function telaPrimeiroAcesso(escritorio){
+  porta(`${MARCA_PORTA}<h1>Primeiro acesso</h1>
+    <p class="sub">${escritorio
+      ? 'Crie o administrador do escritório. Ele cadastra as empresas, os '
+        + 'demais usuários e quem alcança a contabilidade de quem.'
+      : 'Crie o usuário administrador. Ele poderá cadastrar os demais e '
+        + 'definir o que cada um pode fazer.'}</p>
+    <div id="porta-msg"></div>
+    <div class="campo"><label for="p-login">Nome de usuário</label>
+      <input id="p-login" autocomplete="username" placeholder="como você vai entrar"></div>
+    <div class="campo"><label for="p-nome">Nome completo</label>
+      <input id="p-nome" autocomplete="name"></div>
+    <div class="campo"><label for="p-cpf">CPF <span class="ajuda">opcional, usado na assinatura da ECD</span></label>
+      <input id="p-cpf" inputmode="numeric"></div>
+    <div class="campo"><label for="p-crc">CRC <span class="ajuda">opcional</span></label>
+      <input id="p-crc"></div>
+    <div class="campo"><label for="p-senha">Senha</label>
+      <input id="p-senha" type="password" autocomplete="new-password"></div>
+    <div class="campo"><label for="p-senha2">Repita a senha</label>
+      <input id="p-senha2" type="password" autocomplete="new-password"></div>
+    <button onclick="instalar()">Criar e entrar</button>
+    <p class="porta-nota">A senha protege a base mesmo se o arquivo for
+      copiado, e é o que faz a trilha de auditoria valer alguma coisa: sem
+      ela, qualquer nome serviria de autor de um lançamento.</p>`);
+  setTimeout(()=>$('#p-login')?.focus(), 60);
+}
+
+function telaEntrar(aviso, onde){
+  porta(`${MARCA_PORTA}
+    ${onde?`<p class="sub" style="text-align:center;margin:-12px 0 20px">${esc(onde)}</p>`:''}
+    <div id="porta-msg"></div>
+    ${aviso?`<div class="aviso-erro" style="margin:0 0 14px">${esc(aviso)}</div>`:''}
+    <div class="campo"><label for="e-login">Usuário</label>
+      <input id="e-login" autocomplete="username"></div>
+    <div class="campo"><label for="e-senha">Senha</label>
+      <input id="e-senha" type="password" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter')entrar()"></div>
+    <button onclick="entrar()">Entrar</button>`);
+  setTimeout(()=>$('#e-login')?.focus(), 60);
+}
+
+function portaMsg(texto, lista){
+  $('#porta-msg').innerHTML = `<div class="aviso-erro" style="margin:0 0 14px">
+    <b>${esc(texto)}</b>${lista&&lista.length
+      ?`<ul>${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`;
+}
+
+/* A empresa é a primeira coisa a cadastrar: sem ela a ECD não sai, porque o
+   registro 0000 pede nome, CNPJ, UF e município. Quem pode configurar cai
+   direto na tela; quem não pode segue para o painel e vê o aviso lá. */
+function levaAoCadastro(){
+  if(EMPRESA_OK || !podeFazer('configurar')) return false;
+  if(location.hash.startsWith('#/empresa')){ render(); return true; }
+  location.hash = '#/empresa';
+  return true;
+}
+
+async function entrar(){
+  const r = await enviar('sessao/entrar',
+    {login:$('#e-login').value.trim(), senha:$('#e-senha').value});
+  if(r.erro) return portaMsg(r.erro, r.erros);
+  if(MODO === 'escritorio'){
+    await carregaEscritorio();
+    return abrirEscritorio();
+  }
+  $('#porta').classList.remove('aberta');
+  await carregaSessao(); await recarregaConfig();
+  if(!levaAoCadastro()) render();
+}
+
+async function instalar(){
+  if($('#p-senha').value !== $('#p-senha2').value)
+    return portaMsg('As senhas não coincidem.');
+  const r = await enviar('sessao/instalar', {
+    login:$('#p-login').value.trim(), nome:$('#p-nome').value.trim(),
+    cpf:$('#p-cpf').value.trim(), crc:$('#p-crc').value.trim(),
+    senha:$('#p-senha').value});
+  if(r.erro) return portaMsg('Não foi possível criar o usuário:', r.erros||[r.erro]);
+  if(MODO === 'escritorio'){
+    await carregaEscritorio();
+    return abrirEscritorio();
+  }
+  $('#porta').classList.remove('aberta');
+  await carregaSessao(); await recarregaConfig();
+  if(!levaAoCadastro()) render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function sair(){
+  await enviar('sessao/sair', {});
+  EU = null; PODE = [];
+  tela.innerHTML = '';
+  if(MODO === 'escritorio'){
+    await carregaEscritorio();
+    pintaEu(); pintaBarraEscritorio();
+    return telaEntrar(null, (ESCR.escritorio||{}).nome);
+  }
+  await carregaSessao();
+  telaEntrar();
+}
+
+let CFG = {exercicio_aberto:2026}, DIARIOS = [];
+async function recarregaConfig(){
+  const d = await api('config');
+  CFG = {...d.config, exercicio_aberto:d.exercicio_aberto, rascunhos:d.rascunhos};
+  EXERCICIOS = d.exercicios || [];
+  PARTICIPANTES = d.participantes || [];
+  const n = $('#nav-rasc');
+  if(n) n.textContent = d.rascunhos ? d.rascunhos : '';
+  const r = $('#rodape');
+  if(r){
+    // "2026 a 2025 encerrados" é o que se lê numa base recém-criada se a
+    // frase sair sempre. Só há encerrados quando o primeiro exercício
+    // escriturado é anterior ao que está aberto.
+    const ini = PERIODO.de ? +PERIODO.de.slice(0,4) : null;
+    const ult = d.exercicio_aberto - 1;
+    r.innerHTML = `Escrituração aberta em ${d.exercicio_aberto}.`
+      + (ini && ini <= ult
+         ? `<br>${ini === ult ? ini : ini + ' a ' + ult} encerrado${ini===ult?'':'s'}.`
+         : '');
+  }
+  const ms = $('#marca-sub');
+  if(ms) ms.textContent = PERIODO.de
+    ? `Escrituração ${PERIODO.de.slice(0,4)} – ${PERIODO.ate.slice(0,4)}` : 'Escrituração';
+}
+
+/* saldo com indicação de natureza: devedor (D) ou credor (C) */
+function saldoDC(v){
+  if(Math.abs(v) < 0.005) return '<span class="fraco">—</span>';
+  return v > 0 ? money(v)+' <span class="fraco">D</span>'
+               : '<span class="cre">'+money(-v)+' C</span>';
+}
+function carregando(){ tela.innerHTML = '<p class="vazio">Carregando…</p>'; }
+
+/* ===================================================== Painel */
+async function vPainel(){
+  carregando();
+  const d = await api('resumo');
+  const t = d.totais;
+  let cadeia = '';
+  d.exercicios.forEach((e,i) => {
+    if(i) cadeia += `<div class="elo"><i></i>saldo final abre o exercício seguinte</div>`;
+    cadeia += `<div class="exer">
+      <div><div class="ano">${e.ano}</div><span class="per">${data(e.dt_ini)}</span></div>
+      <div><strong>${esc(e.nome)}</strong>
+        <div class="fraco" style="font-size:12.5px">
+          ${plural(e.lancamentos,'lançamento','lançamentos')} · ${plural(e.partidas,'partida','partidas')}</div></div>
+      <dl><dt>Movimento</dt><dd>${money(e.movimento)}</dd></dl>
+      <dl><dt>Ativo em 31/12</dt><dd>${money(e.ativo)}</dd></dl>
+      <dl><dt>Passivo exigível</dt><dd>${money(e.passivo)}</dd></dl>
+      <dl><dt>Patrimônio líquido</dt><dd class="${e.pl<0?'neg':''}">${money(e.pl)}</dd></dl>
+    </div>`;
+  });
+  tela.innerHTML = `
+    <div class="titulo"><h1>Painel</h1>
+      ${t.a?`<span class="per">${data(t.a)} a ${data(t.b)}</span>`:''}</div>
+    <p class="sub">${t.l
+      ? 'O saldo final de cada exercício abre o seguinte, sem ruptura, e o ativo iguala a soma do passivo exigível com o patrimônio líquido.'
+      : 'Nenhum lançamento ainda. Comece pelo plano de contas, depois escriture o primeiro lançamento.'}</p>
+    <div class="grade" style="margin-bottom:22px">
+      <div class="cel"><dt>Lançamentos</dt><dd>${ni.format(t.l)}</dd></div>
+      <div class="cel"><dt>Partidas</dt><dd>${ni.format(t.p)}</dd></div>
+      <div class="cel"><dt>Contas no plano</dt><dd>${ni.format(t.c)}</dd></div>
+      <div class="cel"><dt>Exercícios</dt><dd>${d.exercicios.length}</dd></div>
+    </div>
+    <div class="painel cadeia">${cadeia}</div>
+    <h2 style="font-family:var(--serif);font-weight:400;font-size:19px;margin:30px 0 10px">
+      Lançamentos por diário</h2>
+    <div class="painel"><table><thead><tr>
+      <th>Diário</th><th class="num">Lançamentos</th></tr></thead><tbody>
+      ${d.diarios.map(x=>`<tr><td>${esc(x.diario)||'<span class="fraco">sem diário</span>'}</td>
+        <td class="num">${ni.format(x.n)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+/* ===================================================== Plano de contas */
+async function vPlano(){
+  carregando();
+  const p = estado();
+  const d = await api('plano',{ate:p.ate||PERIODO.ate, movimentadas:p.mov||'0'});
+  tela.innerHTML = `
+    <div class="titulo"><h1>Plano de contas</h1>
+      <span class="per">saldos acumulados até ${data(d.ate)}</span></div>
+    <p class="sub">As 1.119 contas na estrutura em que a escrituração foi mantida.
+      Contas sintéticas trazem o consolidado das subordinadas.</p>
+    <div class="painel">
+      <form class="barra" onsubmit="return irPara(event,'plano')">
+        <div class="campo"><label for="ate">Saldos até</label>
+          <input type="date" id="ate" name="ate" value="${d.ate}"></div>
+        <div class="campo"><label for="mov">Exibir</label>
+          <select id="mov" name="mov">
+            <option value="0"${p.mov!=='1'?' selected':''}>Todas as contas</option>
+            <option value="1"${p.mov==='1'?' selected':''}>Somente com saldo ou movimento</option>
+          </select></div>
+        <button class="acao">Aplicar</button>
+        <button type="button" class="sec" data-exige="plano" onclick="editaConta(null)">Nova conta</button>
+      </form>
+      <div id="mensagem"></div>
+      <div class="rolagem"><table>
+        <thead><tr><th style="width:140px">Conta</th><th>Descrição</th>
+          <th style="width:52px">Tipo</th><th class="num">Débitos</th>
+          <th class="num">Créditos</th><th class="num">Saldo</th>
+          <th style="width:30px"></th></tr></thead>
+        <tbody>${d.contas.map(c=>`
+          <tr class="${c.tipo==='S'?'sintetica':''}${c.ativa===0?' inativa':''}">
+            <td class="cod"><a href="#/razao?conta=${c.codigo}">${c.codigo}</a></td>
+            <td style="padding-left:${(c.nivel-1)*14+12}px">${esc(c.descricao)}
+              ${c.ativa===0?'<span class="marca-estado">inativa</span>':''}</td>
+            <td class="fraco">${c.tipo}</td>
+            <td class="num">${c.deb?money(c.deb):''}</td>
+            <td class="num cre">${c.cre?money(c.cre):''}</td>
+            <td class="num">${saldoDC(c.saldo)}</td>
+            <td><button class="x" title="Editar"
+                  data-exige="plano" onclick="editaConta('${c.codigo}')">&#9998;</button></td>
+          </tr>`).join('')||'<tr><td colspan="7" class="vazio">Nada a exibir.</td></tr>'}
+        </tbody></table></div>
+    </div>`;
+}
+
+/* ---------- manutenção de conta ---------- */
+async function editaConta(codigo){
+  if(!CONTAS.length) CONTAS = (await api('contas')).contas;
+  const c = codigo ? (await api('plano',{ate:PERIODO.ate})).contas
+                      .find(x=>x.codigo===codigo) : null;
+  const usada = codigo ? (CONTAS.find(x=>x.codigo===codigo)||{}).n || 0 : 0;
+  $('#dlg-tit').textContent = codigo ? `Conta ${codigo}` : 'Nova conta';
+  $('#dlg-sub').textContent = codigo
+    ? (usada ? `${usada} lançamento(s) nesta conta` : 'Conta sem lançamentos')
+    : 'O código define a posição na árvore: 1.01.03.07.05 fica sob 1.01.03.07.';
+  $('#dlg-corpo').innerHTML = `
+    <div class="form-corpo">
+      <div id="msg-conta"></div>
+      <div class="linha-campos">
+        <div class="campo"><label for="c-cod">Código</label>
+          <input class="cod" id="c-cod" value="${c?esc(c.codigo):''}"
+            placeholder="1.01.03.07.05" ${usada?'disabled':''}>
+          ${usada?'<span class="ajuda">Conta com lançamentos não muda de código.</span>':''}</div>
+        <div class="campo"><label for="c-tipo">Tipo</label>
+          <select id="c-tipo" ${usada?'disabled':''}>
+            <option value="A"${!c||c.tipo==='A'?' selected':''}>Analítica — recebe lançamento</option>
+            <option value="S"${c&&c.tipo==='S'?' selected':''}>Sintética — totaliza</option>
+          </select></div>
+        <div class="campo"><label for="c-ativa">Situação</label>
+          <select id="c-ativa">
+            <option value="1"${!c||c.ativa!==0?' selected':''}>Ativa</option>
+            <option value="0"${c&&c.ativa===0?' selected':''}>Inativa</option>
+          </select></div>
+      </div>
+      <div class="campo"><label for="c-desc">Descrição</label>
+        <input id="c-desc" value="${c?esc(c.descricao):''}"
+          placeholder="como aparecerá no razão e nas demonstrações"></div>
+      <div class="campo" style="margin-top:14px" id="c-ref-area">
+        <label>Conta referencial da Receita</label>
+        <div class="ref-caixa">
+          <div id="c-ref-atual"></div>
+          <input id="c-ref-busca" placeholder="procure por código, descrição ou pelo que a conta comporta"
+            oninput="buscaRef()">
+          <input type="hidden" id="c-ref" value="${c?esc(c.referencial||''):''}">
+          <div class="ref-achados" id="c-ref-achados"></div>
+        </div>
+        <span class="ajuda">Vai para o I051 da ECD e o J051 da ECF. Só contas
+          analíticas, vigentes, do perfil fiscal da empresa.</span>
+      </div>
+      <div class="campo"><label for="c-obs">Observação</label>
+        <input id="c-obs" value="${c?esc(c.observacao||''):''}" placeholder="opcional"></div>
+    </div>
+    <div class="acoes">
+      <button class="acao" onclick="salvaConta(${codigo?`'${codigo}'`:'null'})">Salvar</button>
+      <div class="direita">
+        ${codigo&&!usada?`<button class="sec" onclick="apagaConta('${codigo}')">Excluir</button>`:''}
+        <button class="sec" onclick="dlg.close()">Cancelar</button>
+      </div></div>`;
+  dlg.showModal();
+  if(podeFazer('amarrar')) montaRef(codigo, c);
+  else $('#c-ref-area').hidden = true;
+}
+
+/* ---------- amarração ao plano referencial ---------- */
+let REF_ACHADOS = [], REF_GRUPO = '';
+
+async function montaRef(codigo, c){
+  REF_GRUPO = ($('#c-cod').value || (c&&c.codigo) || '').slice(0,1);
+  const d = await api('referencial', {conta:codigo||'', grupo:REF_GRUPO});
+  const p = d.perfil || {};
+  $('#c-ref-atual').innerHTML = `<p class="ajuda" style="margin:0 0 9px">
+    Plano <b>${esc(p.regime||'')} — ${esc(p.segmento||'')}</b>
+    (${(p.tabelas||[]).join(' + ')})</p>`;
+  if(d.atual && d.atual.ref) escolheRef(d.atual.ref, false);
+  if(d.historico && d.historico.length > 1){
+    $('#c-ref-atual').innerHTML += `<p class="ajuda" style="margin:0 0 9px">
+      Amarração anterior: ${d.historico.slice(1).map(h=>
+        `<span class="cod">${esc(h.referencial)}</span> até ${data(h.dt_fim)}`).join(', ')}</p>`;
+  }
+  pintaRef(d.contas);
+}
+
+let _refT;
+function buscaRef(){
+  clearTimeout(_refT);
+  _refT = setTimeout(async ()=>{
+    const d = await api('referencial', {termo:$('#c-ref-busca').value.trim(),
+      grupo:REF_GRUPO || ($('#c-cod').value||'').slice(0,1)});
+    pintaRef(d.contas);
+  }, 180);
+}
+
+function pintaRef(contas){
+  REF_ACHADOS = contas || [];
+  const atual = $('#c-ref').value;
+  $('#c-ref-achados').innerHTML = REF_ACHADOS.length
+    ? REF_ACHADOS.map((x,i)=>`<button type="button" class="ref-item"
+        aria-pressed="${x.codigo===atual}" onclick="escolheRef(REF_ACHADOS[${i}])">
+        <b>${esc(x.codigo)}</b><i>${esc(x.descricao)}</i>
+        ${x.orientacao?`<small>${esc(x.orientacao)}</small>`:''}</button>`).join('')
+    : `<p class="vazio" style="padding:14px 0">Nada encontrado no plano
+        ${REF_GRUPO?`para conta do grupo ${esc(REF_GRUPO)}`:''}.</p>`;
+}
+
+function escolheRef(x, repinta=true){
+  $('#c-ref').value = x.codigo;
+  const esc2 = s => esc(s||'');
+  $('#c-ref-atual').insertAdjacentHTML('beforeend', '');
+  const caixa = $('#c-ref-atual');
+  const antigo = caixa.querySelector('.ref-escolhida');
+  if(antigo) antigo.remove();
+  caixa.insertAdjacentHTML('beforeend', `<div class="ref-escolhida">
+    <b class="cod">${esc2(x.codigo)}</b> — ${esc2(x.descricao)}
+    ${x.orientacao?`<div class="ajuda" style="margin-top:5px">${esc2(x.orientacao)}</div>`:''}
+    <button type="button" class="sec" style="margin-top:8px"
+      onclick="limpaRef()">Remover amarração</button></div>`);
+  if(repinta) pintaRef(REF_ACHADOS);
+}
+
+function limpaRef(){
+  $('#c-ref').value = '';
+  const a = $('#c-ref-atual').querySelector('.ref-escolhida');
+  if(a) a.remove();
+  pintaRef(REF_ACHADOS);
+}
+
+function msgConta(tipo, texto, lista){
+  $('#msg-conta').innerHTML = tipo==='erro'
+    ? `<div class="aviso-erro" style="margin:0 0 14px"><b>${esc(texto)}</b>${
+        lista&&lista.length?`<ul>${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`
+    : `<div class="aviso-ok" style="margin:0 0 14px">${esc(texto)}</div>`;
+}
+
+async function salvaConta(codigoAtual){
+  const corpo = {codigo:$('#c-cod').value.trim(), descricao:$('#c-desc').value.trim(),
+                 tipo:$('#c-tipo').value, ativa:$('#c-ativa').value==='1',
+                 referencial:$('#c-ref').value.trim(), observacao:$('#c-obs').value.trim(),
+                 referencial_desde:CFG.exercicio_aberto+'-01-01',
+                 codigo_atual:codigoAtual||undefined};
+  if(codigoAtual && $('#c-cod').disabled) corpo.codigo = codigoAtual;
+  const r = await enviar('conta/gravar', corpo);
+  if(r.erro) return msgConta('erro','Não foi possível gravar:', r.erros||[r.erro]);
+  dlg.close(); CONTAS = []; render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function apagaConta(codigo){
+  if(!confirm(`Excluir a conta ${codigo}?`)) return;
+  const r = await enviar('conta/excluir', {codigo});
+  if(r.erro) return msgConta('erro','Não foi possível excluir:', r.erros||[r.erro]);
+  dlg.close(); CONTAS = []; render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+/* ===================================================== Razão */
+async function vRazao(){
+  const p = estado();
+  if(!CONTAS.length) CONTAS = (await api('contas')).contas;
+  // Sem conta pedida, a primeira ANALÍTICA DO PLANO DESTA EMPRESA. Antes
+  // havia um código fixo escrito aqui, herdado de um plano antigo: em
+  // qualquer outra base ele não existe, e o razão abria dizendo "sem
+  // movimento no período" para sempre -- parecendo que o razão não
+  // funciona, numa base cheia de lançamentos.
+  const analiticas = CONTAS.filter(c=>c.tipo==='A');
+  const comMov = analiticas.find(c=>c.n > 0) || analiticas[0];
+  const cod = p.conta || (comMov ? comMov.codigo : '');
+  const de = p.de || PERIODO.de, ate = p.ate || PERIODO.ate;
+  if(!cod){
+    tela.innerHTML = `
+      <div class="titulo"><h1>Razão</h1></div>
+      <p class="sub">O plano de contas ainda está vazio. O razão mostra o
+        movimento de uma conta, e para isso é preciso haver contas.</p>
+      <div class="painel"><div class="form-corpo">
+        <button class="acao" onclick="location.hash='#/plano'">Ir ao plano de
+          contas</button></div></div>`;
+    return;
+  }
+  carregando();
+  const d = await api('razao',{conta:cod, de, ate});
+  const c = d.conta;
+  // a coluna de conta só informa algo quando a consulta consolida subordinadas
+  const consolida = c.tipo !== 'A';
+  tela.innerHTML = `
+    <div class="titulo"><h1>Razão</h1>
+      <span class="per">${data(de)} a ${data(ate)}</span></div>
+    <p class="sub">Movimento de uma conta em ordem cronológica, com saldo corrido. A referência classifica o lançamento; o histórico narra a operação.
+      Informar uma conta sintética consolida todas as subordinadas.</p>
+    <div class="painel">
+      <form class="barra" onsubmit="return irPara(event,'razao')">
+        <div class="campo cresce"><label for="conta">Conta</label>
+          <input class="cod" id="conta" name="conta" list="lista-contas" value="${cod}"
+                 placeholder="código da conta"></div>
+        <div class="campo"><label for="de">De</label>
+          <input type="date" id="de" name="de" value="${de}"></div>
+        <div class="campo"><label for="ate">Até</label>
+          <input type="date" id="ate" name="ate" value="${ate}"></div>
+        <button class="acao">Consultar</button>
+        <button type="button" class="sec" onclick="baixar('razao',{conta:'${cod}',de:'${de}',ate:'${ate}'})">Baixar CSV</button>
+      </form>
+      <div style="padding:13px 15px;border-bottom:1px solid var(--linha);display:flex;
+                  gap:28px;flex-wrap:wrap;align-items:baseline">
+        <div><strong class="cod">${esc(c.codigo)}</strong> ${esc(c.descricao||'')}</div>
+        <div class="fraco" style="font-size:12.5px">Saldo anterior
+          <span class="num">${saldoDC(d.saldo_anterior)}</span></div>
+        <div class="fraco" style="font-size:12.5px">Saldo final
+          <span class="num">${saldoDC(d.saldo_final)}</span></div>
+      </div>
+      <div class="rolagem"><table>
+        <thead><tr><th style="width:92px">Data</th><th style="width:135px">Lançamento</th>
+          ${consolida?'<th style="width:130px">Conta</th>':''}
+          <th style="width:30%">Referência</th><th>Histórico</th>
+          <th class="num">Débito</th><th class="num">Crédito</th>
+          <th class="num">Saldo</th></tr></thead>
+        <tbody>${d.linhas.map(l=>`
+          <tr class="clicavel" onclick="verLanc(${l.lanc_id})">
+            <td class="dt">${data(l.data)}</td>
+            <td class="cod">${esc(l.numero)}</td>
+            ${consolida?`<td class="cod fraco" title="${esc(l.conta_nome)}">${esc(l.conta)}</td>`:''}
+            <td><div class="hist">${esc(l.referencia||l.texto_ecd)}</div></td>
+            <td><div class="hist fraco">${esc(l.historico)}</div></td>
+            <td class="num">${l.debito?money(l.debito):''}</td>
+            <td class="num cre">${l.credito?money(l.credito):''}</td>
+            <td class="num">${saldoDC(l.saldo)}</td>
+          </tr>`).join('')||`<tr><td colspan="${consolida?7:6}" class="vazio">Sem movimento no período.</td></tr>`}
+        </tbody></table></div>
+    </div>
+    <datalist id="lista-contas">${CONTAS.map(c=>
+      `<option value="${c.codigo}">${esc(c.codigo+' — '+c.descricao)}</option>`).join('')}</datalist>`;
+}
+
+/* ===================================================== Balancete */
+async function vBalancete(){
+  const p = estado();
+  const de = p.de||exAberto().de, ate = p.ate||exAberto().ate, nivel = p.nivel||'9';
+  carregando();
+  const d = await api('balancete',{de, ate, nivel, movimentadas:p.mov||'1'});
+  tela.innerHTML = `
+    <div class="titulo"><h1>Balancete de verificação</h1>
+      <span class="per">${data(de)} a ${data(ate)}</span></div>
+    <p class="sub">Saldo de abertura, movimento do período e saldo de encerramento por conta.
+      O total de débitos iguala o de créditos.</p>
+    <div class="painel">
+      <form class="barra" onsubmit="return irPara(event,'balancete')">
+        <div class="campo"><label for="de">De</label>
+          <input type="date" id="de" name="de" value="${de}"></div>
+        <div class="campo"><label for="ate">Até</label>
+          <input type="date" id="ate" name="ate" value="${ate}"></div>
+        <div class="campo"><label for="nivel">Até o nível</label>
+          <select id="nivel" name="nivel">${[1,2,3,4,5,6,9].map(n=>
+            `<option value="${n}"${nivel==n?' selected':''}>${n===9?'Todos':n}</option>`).join('')}</select></div>
+        <div class="campo"><label for="mov">Exibir</label>
+          <select id="mov" name="mov">
+            <option value="1"${p.mov!=='0'?' selected':''}>Com saldo ou movimento</option>
+            <option value="0"${p.mov==='0'?' selected':''}>Todas as contas</option>
+          </select></div>
+        <button class="acao">Gerar</button>
+        <button type="button" class="sec" onclick="baixar('balancete',{de:'${de}',ate:'${ate}',nivel:'${nivel}'})">Baixar CSV</button>
+      </form>
+      <div class="rolagem"><table>
+        <thead><tr><th style="width:140px">Conta</th><th>Descrição</th>
+          <th class="num">Saldo anterior</th><th class="num">Débitos</th>
+          <th class="num">Créditos</th><th class="num">Saldo final</th></tr></thead>
+        <tbody>${d.linhas.map(l=>`
+          <tr class="${l.tipo==='S'?'sintetica':''}">
+            <td class="cod"><a href="#/razao?conta=${l.codigo}&de=${de}&ate=${ate}">${l.codigo}</a></td>
+            <td style="padding-left:${(l.nivel-1)*14+12}px">${esc(l.descricao)}</td>
+            <td class="num">${saldoDC(l.ant)}</td>
+            <td class="num">${l.deb?money(l.deb):''}</td>
+            <td class="num cre">${l.cre?money(l.cre):''}</td>
+            <td class="num">${saldoDC(l.fim)}</td>
+          </tr>`).join('')||'<tr><td colspan="6" class="vazio">Sem movimento no período.</td></tr>'}
+        </tbody>
+        <tfoot><tr><td colspan="3">Movimento do período</td>
+          <td class="num">${money(d.totais.deb)}</td>
+          <td class="num cre">${money(d.totais.cre)}</td><td></td></tr></tfoot>
+      </table></div>
+    </div>`;
+}
+
+/* ===================================================== Diário */
+async function vDiario(){
+  const p = estado();
+  const f = {de:p.de||exAberto().de, ate:p.ate||exAberto().ate, conta:p.conta||'',
+             q:p.q||'', vmin:p.vmin||'', diario:p.diario||'', pagina:p.pagina||'1',
+             vista:p.vista||'livro'};
+  carregando();
+  const d = await api('diario', f);
+  const paginas = Math.max(1, Math.ceil(d.total / d.por_pagina));
+  const ir = n => `irPagina(${n})`;
+  const livro = f.vista === 'livro';
+  tela.innerHTML = `
+    <div class="titulo"><h1>Livro Diário</h1>
+      <span class="per">${plural(d.total,'lançamento','lançamentos')}</span></div>
+    <p class="sub">Lançamentos em ordem cronológica, cada um com as suas partidas e o
+      histórico que os fundamenta.</p>
+    <div class="painel">
+      <form class="barra" onsubmit="return irPara(event,'diario')">
+        <div class="campo"><label for="de">De</label>
+          <input type="date" id="de" name="de" value="${f.de}"></div>
+        <div class="campo"><label for="ate">Até</label>
+          <input type="date" id="ate" name="ate" value="${f.ate}"></div>
+        <div class="campo"><label for="conta">Conta</label>
+          <input class="cod" id="conta" name="conta" value="${esc(f.conta)}" placeholder="opcional"></div>
+        <div class="campo cresce"><label for="q">Histórico, referência ou parceiro</label>
+          <input id="q" name="q" value="${esc(f.q)}" placeholder="opcional"></div>
+        <div class="campo"><label for="vmin">Valor mínimo</label>
+          <input id="vmin" name="vmin" value="${esc(f.vmin)}" placeholder="0,00" style="min-width:96px"></div>
+        <div class="campo"><label for="vista">Exibição</label>
+          <select id="vista" name="vista">
+            <option value="livro"${livro?' selected':''}>Livro, com partidas</option>
+            <option value="lista"${livro?'':' selected'}>Lista compacta</option>
+          </select></div>
+        <button class="acao">Filtrar</button>
+      </form>
+      ${livro ? `<div class="rolagem">${d.itens.map(l=>`
+        <article class="lanc" onclick="verLanc(${l.id})">
+          <header>
+            <span class="dt">${data(l.data)}</span>
+            <strong class="cod">${esc(l.numero)}</strong>
+            <span class="fraco">${esc(l.diario)}</span>
+            ${l.num_ecd?`<span class="fraco">nº ${l.num_ecd} na ECD</span>`:''}
+            ${l.situacao==='Cancelado'?'<span class="neg">cancelado</span>':''}
+            <span class="num total">${money(l.valor)}</span>
+          </header>
+          <table class="partidas"><tbody>${(l.partidas||[]).map(p=>`
+            <tr><td class="dc">${p.debito?'D':'C'}</td>
+              <td class="cod">${esc(p.conta)}</td>
+              <td>${esc(p.conta_nome)}</td>
+              <td class="num">${p.debito?money(p.debito):''}</td>
+              <td class="num cre">${p.credito?money(p.credito):''}</td></tr>`).join('')}
+          </tbody></table>
+          ${l.historico?`<p class="hist-lanc"><b>Histórico:</b> ${esc(l.historico)}</p>`
+                       :`<p class="hist-lanc fraco">${esc(l.referencia)}</p>`}
+        </article>`).join('')||'<p class="vazio">Nenhum lançamento com esses filtros.</p>'}</div>`
+      : `<div class="rolagem"><table>
+        <thead><tr><th style="width:92px">Data</th><th style="width:66px">Nº ECD</th>
+          <th style="width:150px">Lançamento</th><th style="width:160px">Diário</th>
+          <th>Histórico</th>
+          <th class="num">Partidas</th><th class="num">Valor</th></tr></thead>
+        <tbody>${d.itens.map(l=>`
+          <tr class="clicavel" onclick="verLanc(${l.id})">
+            <td class="dt">${data(l.data)}</td>
+            <td class="cod fraco">${l.num_ecd??''}</td>
+            <td class="cod">${esc(l.numero)}</td>
+            <td>${esc(l.diario)}${l.situacao==='Cancelado'
+              ? ' <span class="neg" style="font-size:11.5px">cancelado</span>':''}</td>
+            <td><div class="hist">${esc(l.historico||l.referencia)}</div></td>
+            <td class="num fraco">${l.n_part}</td>
+            <td class="num">${money(l.valor)}</td>
+          </tr>`).join('')||'<tr><td colspan="7" class="vazio">Nenhum lançamento com esses filtros.</td></tr>'}
+        </tbody></table></div>`}
+      <div class="paginacao">
+        <button onclick="${ir(1)}" ${d.pagina<=1?'disabled':''}>Primeira</button>
+        <button onclick="${ir(d.pagina-1)}" ${d.pagina<=1?'disabled':''}>Anterior</button>
+        <span>Página ${d.pagina} de ${paginas}</span>
+        <button onclick="${ir(d.pagina+1)}" ${d.pagina>=paginas?'disabled':''}>Próxima</button>
+        <button onclick="${ir(paginas)}" ${d.pagina>=paginas?'disabled':''}>Última</button>
+      </div>
+    </div>`;
+}
+function irPagina(n){
+  const p = estado(); p.pagina = n;
+  location.hash = '#/diario?' + new URLSearchParams(p);
+}
+
+/* ===================================================== Escriturar */
+let EDITANDO = null;    // lançamento aberto no formulário
+
+function lancVazio(){
+  const hoje = new Date();
+  const ano = Math.max(hoje.getFullYear(), CFG.exercicio_aberto||2026);
+  const d = ano === hoje.getFullYear()
+    ? hoje.toISOString().slice(0,10) : `${ano}-01-01`;
+  return {id:null, data:d, diario:'DIVER', referencia:'', historico:'',
+          partidas:[novaPartida(), novaPartida()], estado:'rascunho', numero:null};
+}
+const novaPartida = () => ({conta:'', dc:'D', valor:'', texto:'', cod_part:''});
+
+function valorCent(v){
+  const s = String(v||'').trim();
+  if(!s) return 0;
+  const n = s.includes(',') ? s.replace(/\./g,'').replace(',','.') : s;
+  const f = parseFloat(n);
+  return isNaN(f) ? 0 : Math.round(f*100);
+}
+const centReais = c => (c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,
+                                                      maximumFractionDigits:2});
+
+async function vEscriturar(){
+  const p = estado();
+  if(!CONTAS.length) CONTAS = (await api('contas')).contas;
+  if(!DIARIOS.length) DIARIOS = (await api('diarios')).diarios;
+  if(p.id && (!EDITANDO || String(EDITANDO.id) !== String(p.id))){
+    const d = await api('lancamento',{id:p.id});
+    if(d.lancamento){
+      const l = d.lancamento;
+      EDITANDO = {id:l.id, data:l.data, diario:codDiario(l.diario), referencia:l.referencia||'',
+              historico:l.historico||'', estado:l.estado, numero:l.numero,
+              partidas:d.partidas.map(x=>({conta:x.conta, cod_part:x.cod_part||'', dc:x.debito?'D':'C',
+                valor:String((x.debito||x.credito).toFixed(2)).replace('.',','),
+                texto:''}))};
+    }
+  }
+  if(!EDITANDO) EDITANDO = lancVazio();
+  desenhaEscriturar();
+  await listaRascunhos();
+}
+
+function rascunhosHtml(rasc){
+  return rasc.length ? `
+    <h2 class="sub-titulo">Rascunhos pendentes</h2>
+    <div class="painel"><table>
+      <thead><tr><th style="width:92px">Data</th><th style="width:150px">Lançamento</th>
+        <th>Histórico</th><th class="num">Valor</th><th style="width:150px"></th></tr></thead>
+      <tbody>${rasc.map(l=>`<tr>
+        <td class="dt">${data(l.data)}</td><td class="cod">${esc(l.numero)}</td>
+        <td><div class="hist">${esc(l.historico)}</div></td>
+        <td class="num">${money(l.valor)}</td>
+        <td><button class="sec" onclick="location.hash='#/escriturar?id=${l.id}'">Abrir</button></td>
+      </tr>`).join('')}</tbody></table></div>` : '';
+}
+
+const plural = (n, um, varios) => `${ni.format(n)} ${n===1?um:varios}`;
+const codDiario = nome => (DIARIOS.find(d=>d.nome===nome)||{}).codigo || nome;
+
+/* Um palpite para a conta do banco, tirado do plano DESTA empresa. Antes
+   havia um codigo fixo aqui, que em qualquer outro plano aponta para o
+   nada. Palpite errado o usuario corrige; codigo fixo ele nao entende. */
+function contaDeBanco(){
+  const a = CONTAS.filter(c=>c.tipo==='A');
+  const banco = a.find(c=>/banco/i.test(c.descricao||''));
+  return banco ? banco.codigo : '';
+}
+
+function desenhaEscriturar(){
+  const L = EDITANDO;
+  const editavel = L.estado !== 'escriturado';
+  let deb=0, cre=0;
+  L.partidas.forEach(p=>{ const v=valorCent(p.valor);
+    if(p.dc==='D') deb+=v; else cre+=v; });
+  const dif = deb - cre;
+  const fecha = dif===0 && deb>0;
+
+  tela.innerHTML = `
+    <div class="titulo"><h1>${L.id?'Lançamento '+esc(L.numero):'Novo lançamento'}</h1>
+      ${L.estado==='rascunho'&&L.id?'<span class="marca-estado rascunho">rascunho</span>':''}
+      <span class="per">exercício de ${CFG.exercicio_aberto}</span></div>
+    <p class="sub">Partidas dobradas. O lançamento só é aceito quando os débitos igualam
+      os créditos e o histórico descreve a operação.</p>
+    <div id="mensagem"></div>
+    <div class="painel">
+      <div class="form-corpo">
+        <div class="linha-campos">
+          <div class="campo"><label for="f-data">Data</label>
+            <input type="date" id="f-data" value="${L.data}" ${editavel?'':'disabled'}
+              onchange="EDITANDO.data=this.value"></div>
+          <div class="campo"><label for="f-diario">Diário</label>
+            <select id="f-diario" ${editavel?'':'disabled'} onchange="EDITANDO.diario=this.value">
+              ${DIARIOS.map(d=>`<option value="${d.codigo}"${d.codigo===L.diario?' selected':''}
+                >${esc(d.nome)}</option>`).join('')}</select></div>
+          <div class="campo cresce"><label for="f-ref">Referência</label>
+            <input id="f-ref" value="${esc(L.referencia)}" ${editavel?'':'disabled'}
+              placeholder="classificação curta, como Energia Elétrica - Pagamento"
+              oninput="EDITANDO.referencia=this.value">
+            <span class="ajuda">Classifica o lançamento para varrer o razão.</span></div>
+        </div>
+        <div class="campo"><label for="f-hist">Histórico</label>
+          <textarea id="f-hist" ${editavel?'':'disabled'}
+            placeholder="O que foi feito, com número de processo, nota fiscal ou contrato."
+            oninput="EDITANDO.historico=this.value">${esc(L.historico)}</textarea>
+          <span class="ajuda">É o que fundamenta o lançamento no livro diário.
+            Mínimo de 10 caracteres.</span></div>
+
+        <table class="editor" style="margin-top:16px">
+          <thead><tr><th class="c-conta">Conta</th><th class="c-dc">D/C</th>
+            <th class="c-valor">Valor</th><th>Histórico da partida (opcional)</th>
+            ${PARTICIPANTES.length?'<th class="c-dc">Parte</th>':''}
+            <th class="c-x"></th></tr></thead>
+          <tbody>${L.partidas.map((p,i)=>{
+            const c = CONTAS.find(c=>c.codigo===p.conta);
+            const aviso = !p.conta ? '' : !c ? 'conta não encontrada'
+                        : c.tipo==='S' ? 'conta sintética — não recebe lançamento'
+                        : c.descricao;
+            const ruim = p.conta && (!c || c.tipo==='S');
+            return `<tr>
+              <td><input class="cod" list="lista-contas" value="${esc(p.conta)}"
+                    ${editavel?'':'disabled'} placeholder="código da conta"
+                    oninput="mudaPartida(${i},'conta',this.value)">
+                  <div class="nome-conta${ruim?' erro':''}">${esc(aviso)}</div></td>
+              <td><select ${editavel?'':'disabled'} onchange="mudaPartida(${i},'dc',this.value)">
+                    <option value="D"${p.dc==='D'?' selected':''}>D</option>
+                    <option value="C"${p.dc==='C'?' selected':''}>C</option></select></td>
+              <td><input class="val" value="${esc(p.valor)}" ${editavel?'':'disabled'}
+                    placeholder="0,00" inputmode="decimal"
+                    oninput="mudaPartida(${i},'valor',this.value)"></td>
+              <td><input value="${esc(p.texto)}" ${editavel?'':'disabled'}
+                    placeholder="use se esta partida pedir detalhe próprio"
+                    oninput="mudaPartida(${i},'texto',this.value)"></td>
+              ${PARTICIPANTES.length?`<td>
+                <select ${editavel?'':'disabled'}
+                  onchange="mudaPartida(${i},'cod_part',this.value)">
+                  <option value=""></option>
+                  ${PARTICIPANTES.map(x=>`<option value="${esc(x.cod_part)}"${
+                    p.cod_part===x.cod_part?' selected':''} title="${esc(x.nome)}"
+                    >${esc(x.cod_part)}</option>`).join('')}
+                </select></td>`:''}
+              <td>${editavel&&L.partidas.length>2
+                    ?`<button class="x" title="Remover" onclick="removePartida(${i})">&times;</button>`:''}</td>
+            </tr>`;}).join('')}
+          </tbody></table>
+        ${editavel?`<button class="sec" style="margin-top:9px" onclick="addPartida()">
+           + Acrescentar partida</button>`:''}
+      </div>
+      <dl class="somatorio">
+        <div><dt>Débitos</dt><dd>${centReais(deb)}</dd></div>
+        <div><dt>Créditos</dt><dd class="cre">${centReais(cre)}</dd></div>
+        <div><dt>Diferença</dt>
+          <dd class="${fecha?'fecha':(dif?'nao-fecha':'')}">${
+            fecha?'fecha':centReais(Math.abs(dif))}</dd></div>
+      </dl>
+      ${editavel?`<div class="acoes">
+        <button class="acao" onclick="salvar('escriturado')">Escriturar</button>
+        <button class="sec" onclick="salvar('rascunho')">Salvar rascunho</button>
+        <div class="direita">
+          ${L.id?`<button class="sec" onclick="excluirRascunho()">Excluir</button>`:''}
+          <button class="sec" onclick="EDITANDO=lancVazio();desenhaEscriturar()">Novo</button>
+        </div></div>`
+      :`<div class="acoes"><span class="fraco">Lançamento escriturado. Para corrigir, estorne.</span>
+        <div class="direita">
+          <button class="sec" onclick="estornar()">Estornar</button>
+          <button class="acao" onclick="EDITANDO=lancVazio();desenhaEscriturar()">Novo lançamento</button>
+        </div></div>`}
+    </div>
+    <div id="pendentes"></div>
+    <datalist id="lista-contas">${CONTAS.filter(c=>c.tipo==='A').map(c=>
+      `<option value="${c.codigo}">${esc(c.codigo+' — '+c.descricao)}</option>`).join('')}</datalist>`;
+}
+
+function mudaPartida(i, campo, valor){
+  EDITANDO.partidas[i][campo] = valor;
+  if(campo==='conta' || campo==='valor' || campo==='dc'){
+    const foco = document.activeElement;
+    const sel = foco && foco.selectionStart;
+    desenhaEscriturar();
+    // devolve o cursor ao campo que estava sendo digitado
+    const linhas = document.querySelectorAll('table.editor tbody tr');
+    if(linhas[i]){
+      const col = {conta:0, dc:1, valor:2, texto:3}[campo];
+      const el = linhas[i].querySelectorAll('input,select')[col];
+      if(el){ el.focus(); if(sel!=null && el.setSelectionRange) try{
+        el.setSelectionRange(sel,sel);}catch(e){} }
+    }
+  }
+}
+function addPartida(){ EDITANDO.partidas.push(novaPartida()); desenhaEscriturar(); }
+function removePartida(i){ EDITANDO.partidas.splice(i,1); desenhaEscriturar(); }
+
+function mostra(tipo, texto, lista){
+  const el = $('#mensagem');
+  if(!el) return;
+  el.innerHTML = tipo==='erro'
+    ? `<div class="aviso-erro"><b>${esc(texto)}</b>${lista&&lista.length
+        ?`<ul>${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`
+    : `<div class="aviso-ok">${esc(texto)}</div>`;
+  el.scrollIntoView({block:'nearest'});
+}
+
+async function salvar(estadoAlvo){
+  const corpo = {...EDITANDO, estado:estadoAlvo,
+                 partidas:EDITANDO.partidas.filter(p=>p.conta.trim() && valorCent(p.valor))};
+  const r = await enviar('lancamento/gravar', corpo);
+  if(r.erro) return mostra('erro', 'Não foi possível gravar:', r.erros||[r.erro]);
+  EDITANDO.id = r.id; EDITANDO.numero = r.numero; EDITANDO.estado = estadoAlvo;
+  await recarregaConfig();
+
+  // Quem acabou de escriturar precisa VER o que escriturou, na mesma tela.
+  // Antes isto mostrava uma mensagem e chamava vEscriturar() logo em
+  // seguida, que redesenhava tudo e apagava a mensagem no mesmo instante:
+  // o lançamento era gravado e a tela não dizia nada, o que faz qualquer
+  // pessoa concluir que o sistema não funciona.
+  const feito = {...EDITANDO, partidas: corpo.partidas};
+  if(estadoAlvo==='escriturado'){
+    EDITANDO = lancVazio();
+    desenhaEscriturar();
+    await listaRascunhos();
+    mostraComprovante(feito);
+  } else {
+    desenhaEscriturar();
+    await listaRascunhos();
+    mostra('ok', `${r.numero} salvo como rascunho. Ele não compõe saldo `
+                 + `enquanto não for escriturado.`);
+  }
+}
+
+/* O lançamento como ficou: o comprovante de que a escrituração aconteceu. */
+function mostraComprovante(l){
+  const el = $('#mensagem');
+  if(!el) return;
+  const nome = c => (CONTAS.find(x=>x.codigo===c)||{}).descricao || '';
+  const diario = (DIARIOS.find(d=>d.codigo===l.diario)||{}).nome || l.diario;
+  let deb=0, cre=0;
+  l.partidas.forEach(p=>{ const v=valorCent(p.valor);
+    if(p.dc==='D') deb+=v; else cre+=v; });
+  const primeira = (l.partidas[0]||{}).conta || '';
+  el.innerHTML = `
+    <div class="comprovante">
+      <div class="comp-topo">
+        <div><b>${esc(l.numero||'')} escriturado.</b>
+          <span class="fraco">Já entra no razão, no diário e nas
+            demonstrações.</span></div>
+        <button class="x" title="Fechar"
+          onclick="this.closest('.comprovante').remove()">&times;</button>
+      </div>
+      <div class="comp-cab">
+        <span class="dt">${data(l.data)}</span>
+        <span>${esc(diario)}</span>
+        ${l.referencia?`<span class="fraco">${esc(l.referencia)}</span>`:''}
+      </div>
+      <div class="comp-hist">${esc(l.historico||'')}</div>
+      <table class="comp-part"><tbody>
+        ${l.partidas.map(p=>`<tr>
+          <td class="cod">${esc(p.conta)}</td>
+          <td>${esc(nome(p.conta))}</td>
+          <td class="num">${p.dc==='D'?centReais(valorCent(p.valor)):''}</td>
+          <td class="num cre">${p.dc==='C'?centReais(valorCent(p.valor)):''}</td>
+        </tr>`).join('')}
+        <tr class="comp-soma"><td></td><td>Totais</td>
+          <td class="num">${centReais(deb)}</td>
+          <td class="num cre">${centReais(cre)}</td></tr>
+      </tbody></table>
+      <div class="comp-acoes">
+        ${primeira?`<button class="sec" onclick="location.hash='#/razao?conta=${
+          encodeURIComponent(primeira)}'">Ver no razão</button>`:''}
+        <button class="sec" onclick="location.hash='#/diario?de=${l.data}&ate=${l.data}'"
+          >Ver no diário</button>
+      </div>
+    </div>`;
+}
+
+/* Os rascunhos abaixo do formulário -- sem redesenhar a tela inteira, que
+   apagaria o comprovante recém-mostrado. */
+async function listaRascunhos(){
+  const box = $('#pendentes');
+  if(!box) return;
+  const pend = await api('diario',{de:`${CFG.exercicio_aberto}-01-01`,
+                                   ate:`${CFG.exercicio_aberto}-12-31`,
+                                   vista:'lista'});
+  const rasc = (pend.itens||[]).filter(x=>x.estado==='rascunho');
+  box.innerHTML = rascunhosHtml(rasc);
+}
+
+async function excluirRascunho(){
+  if(!confirm('Excluir este rascunho?')) return;
+  const r = await enviar('lancamento/excluir', {id:EDITANDO.id});
+  if(r.erro) return mostra('erro','Não foi possível excluir:',r.erros||[r.erro]);
+  EDITANDO = lancVazio(); desenhaEscriturar(); mostra('ok', r.mensagem);
+  await recarregaConfig(); vEscriturar();
+}
+
+async function estornar(){
+  const motivo = prompt('Motivo do estorno (entra no histórico):','');
+  if(motivo===null) return;
+  const r = await enviar('lancamento/estornar', {id:EDITANDO.id, motivo});
+  if(r.erro) return mostra('erro','Não foi possível estornar:',r.erros||[r.erro]);
+  EDITANDO = lancVazio(); desenhaEscriturar(); mostra('ok', r.mensagem);
+}
+
+/* ===================================================== Modelos */
+async function vModelos(){
+  if(!CONTAS.length) CONTAS = (await api('contas')).contas;
+  if(!DIARIOS.length) DIARIOS = (await api('diarios')).diarios;
+  const d = await api('modelos');
+  tela.innerHTML = `
+    <div class="titulo"><h1>Modelos de lançamento</h1>
+      <span class="per">${d.modelos.length} modelo(s)</span></div>
+    <p class="sub">Para o que se repete todo mês — folha, depreciação, subvenção.
+      Informe o valor base e o sistema calcula as partidas.</p>
+    <div id="mensagem"></div>
+    <div class="painel">
+      <div class="barra"><button class="acao" data-exige="modelo" onclick="editaModelo(null)">Novo modelo</button></div>
+      ${d.modelos.length ? `<div class="rolagem">${d.modelos.map(m=>`
+        <article class="lanc" style="cursor:default">
+          <header>
+            <strong>${esc(m.nome)}</strong>
+            <span class="fraco">${esc((DIARIOS.find(x=>x.codigo===m.diario)||{}).nome||m.diario)}</span>
+            ${m.ativo?'':'<span class="marca-estado">inativo</span>'}
+            <span style="margin-left:auto;display:flex;gap:8px">
+              <button class="sec" onclick="usarModelo(${m.id})">Usar</button>
+              <button class="sec" onclick="editaModelo(${m.id})">Editar</button>
+            </span>
+          </header>
+          <table class="partidas"><tbody>${m.partidas.map(p=>`
+            <tr><td class="dc">${p.dc}</td><td class="cod">${esc(p.conta)}</td>
+              <td>${esc((CONTAS.find(c=>c.codigo===p.conta)||{}).descricao||'')}</td>
+              <td class="fraco" style="font-family:var(--mono);font-size:12px">${
+                esc(p.formula||'valor')}</td></tr>`).join('')}
+          </tbody></table>
+          ${m.historico?`<p class="hist-lanc fraco">${esc(m.historico)}</p>`:''}
+        </article>`).join('')}</div>`
+      : '<p class="vazio">Nenhum modelo ainda. Crie o primeiro para a folha de pagamento.</p>'}
+    </div>`;
+}
+
+async function editaModelo(id){
+  const d = await api('modelos');
+  const m = id ? d.modelos.find(x=>x.id===id) : null;
+  MODELO = m ? JSON.parse(JSON.stringify(m))
+             : {nome:'', diario:'DIVER', referencia:'', historico:'', ativo:1,
+                partidas:[{conta:'',dc:'D',formula:'valor',texto:''},
+                          {conta:'',dc:'C',formula:'resto',texto:''}]};
+  desenhaModelo();
+}
+let MODELO = null;
+
+function desenhaModelo(){
+  const M = MODELO;
+  $('#dlg-tit').textContent = M.id ? 'Editar modelo' : 'Novo modelo';
+  $('#dlg-sub').innerHTML = 'Na fórmula: <b>valor</b> usa o valor informado, '
+    + '<b>valor * 0,08</b> calcula o percentual e <b>resto</b> fecha o lançamento.';
+  $('#dlg-corpo').innerHTML = `
+    <div class="form-corpo">
+      <div id="msg-modelo"></div>
+      <div class="linha-campos">
+        <div class="campo cresce"><label>Nome</label>
+          <input value="${esc(M.nome)}" oninput="MODELO.nome=this.value"
+            placeholder="Folha de pagamento"></div>
+        <div class="campo"><label>Diário</label>
+          <select onchange="MODELO.diario=this.value">${DIARIOS.map(x=>
+            `<option value="${x.codigo}"${x.codigo===M.diario?' selected':''}>${esc(x.nome)}</option>`
+          ).join('')}</select></div>
+      </div>
+      <div class="campo"><label>Referência padrão</label>
+        <input value="${esc(M.referencia||'')}" oninput="MODELO.referencia=this.value"></div>
+      <div class="campo"><label>Histórico padrão</label>
+        <textarea oninput="MODELO.historico=this.value">${esc(M.historico||'')}</textarea></div>
+      <table class="editor" style="margin-top:14px">
+        <thead><tr><th class="c-conta">Conta</th><th class="c-dc">D/C</th>
+          <th class="c-valor">Fórmula</th><th>Texto da partida</th><th class="c-x"></th></tr></thead>
+        <tbody>${M.partidas.map((p,i)=>{
+          const c = CONTAS.find(c=>c.codigo===p.conta);
+          return `<tr>
+            <td><input class="cod" list="lista-contas" value="${esc(p.conta)}"
+                  oninput="MODELO.partidas[${i}].conta=this.value;desenhaModelo()">
+                <div class="nome-conta${p.conta&&!c?' erro':''}">${
+                  esc(p.conta? (c?c.descricao:'conta não encontrada') :'')}</div></td>
+            <td><select onchange="MODELO.partidas[${i}].dc=this.value">
+                  <option value="D"${p.dc==='D'?' selected':''}>D</option>
+                  <option value="C"${p.dc==='C'?' selected':''}>C</option></select></td>
+            <td><input value="${esc(p.formula||'')}" placeholder="valor"
+                  oninput="MODELO.partidas[${i}].formula=this.value"></td>
+            <td><input value="${esc(p.texto||'')}"
+                  oninput="MODELO.partidas[${i}].texto=this.value"></td>
+            <td>${M.partidas.length>2?`<button class="x"
+                  onclick="MODELO.partidas.splice(${i},1);desenhaModelo()">&times;</button>`:''}</td>
+          </tr>`;}).join('')}
+        </tbody></table>
+      <button class="sec" style="margin-top:9px"
+        onclick="MODELO.partidas.push({conta:'',dc:'D',formula:'',texto:''});desenhaModelo()">
+        + Acrescentar partida</button>
+    </div>
+    <div class="acoes">
+      <button class="acao" onclick="salvaModelo()">Salvar modelo</button>
+      <div class="direita">
+        ${M.id?`<button class="sec" onclick="apagaModelo(${M.id})">Excluir</button>`:''}
+        <button class="sec" onclick="dlg.close()">Cancelar</button></div>
+    </div>
+    <datalist id="lista-contas">${CONTAS.filter(c=>c.tipo==='A').map(c=>
+      `<option value="${c.codigo}">${esc(c.codigo+' — '+c.descricao)}</option>`).join('')}</datalist>`;
+  if(!dlg.open) dlg.showModal();
+}
+
+async function salvaModelo(){
+  const r = await enviar('modelo/gravar', MODELO);
+  if(r.erro) return $('#msg-modelo').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px"><b>Não foi possível gravar:</b>
+     <ul>${(r.erros||[r.erro]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  dlg.close(); render(); setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+async function apagaModelo(id){
+  if(!confirm('Excluir este modelo?')) return;
+  const r = await enviar('modelo/excluir', {id});
+  if(r.erro) return alert(r.erro);
+  dlg.close(); render(); setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function usarModelo(id){
+  const d = await api('modelos');
+  const m = d.modelos.find(x=>x.id===id);
+  const hoje = new Date().toISOString().slice(0,10);
+  const data = prompt(`Data do lançamento (aaaa-mm-dd):`,
+    CFG.exercicio_aberto == new Date().getFullYear() ? hoje : `${CFG.exercicio_aberto}-01-31`);
+  if(!data) return;
+  const valor = prompt(`Valor base para "${m.nome}":`, '');
+  if(!valor) return;
+  const r = await enviar('modelo/aplicar', {modelo_id:id, data, valor});
+  if(r.erro) return mostra('erro','Não foi possível aplicar o modelo:', r.erros||[r.erro]);
+  location.hash = '#/escriturar?id='+r.id;
+}
+
+/* ===================================================== Rotinas */
+async function vRotinas(){
+  const p = estado();
+  if(!CONTAS.length) CONTAS = (await api('contas')).contas;
+  const aba = p.aba || 'encerramento';
+  const abas = {encerramento:'Encerramento do exercício',
+                conciliacao:'Conciliação bancária',
+                referencial:'Plano referencial', ecd:'Arquivo da ECD',
+                livros:'Livros para a Junta',
+                relatorios:'Demonstrações e relatórios',
+                fluxos:'Fluxos de caixa',
+                notas:'Notas explicativas'};
+  tela.innerHTML = `
+    <div class="titulo"><h1>Rotinas</h1></div>
+    <p class="sub">Operações que fecham o ciclo: apurar o resultado, conferir o banco
+      e produzir o arquivo para a Receita.</p>
+    <div class="abas">${Object.entries(abas).map(([k,v])=>
+      `<button aria-selected="${k===aba}" onclick="location.hash='#/rotinas?aba=${k}'"
+        >${v}</button>`).join('')}</div>
+    <div class="painel"><div id="conteudo-rotina"><p class="vazio">Carregando…</p></div></div>
+    <div id="mensagem"></div>`;
+  if(aba==='encerramento') await abaEncerramento();
+  else if(aba==='conciliacao') await abaConciliacao();
+  else if(aba==='referencial') await abaReferencial();
+  else if(aba==='livros') await abaLivros();
+  else if(aba==='relatorios') await abaRelatorios();
+  else if(aba==='fluxos') await abaFluxos();
+  else if(aba==='notas') await abaNotas();
+  else await abaEcd();
+}
+
+/* Notas explicativas: o texto é do contabilista, a numeração e os
+   marcadores são do sistema. */
+let NOTAS_EX = null;
+
+async function abaNotas(p){
+  const q = p || estado();
+  const el = $('#conteudo-rotina');
+  const d = await api('notas', q.exercicio ? {exercicio:q.exercicio} : {});
+  NOTAS_EX = d;
+  const P = d.pecas || {};
+  el.innerHTML = `
+    <div class="form-corpo">
+      <p style="margin-top:0">O texto das notas é seu. O sistema numera, guarda
+        por exercício e <b>marca</b> nas demonstrações as linhas a que cada
+        nota se refere — a peça passa a mostrar o número da nota ao lado da
+        linha.</p>
+      <form class="barra" onsubmit="return irPara(event,'rotinas')">
+        <input type="hidden" name="aba" value="notas">
+        <div class="campo"><label for="n-ex">Exercício</label>
+          <select id="n-ex" name="exercicio">${(d.exercicios||[]).map(a=>
+            `<option value="${a}"${a===d.exercicio?' selected':''}>${a}</option>`).join('')}</select></div>
+        <button class="acao">Trocar</button>
+        <button type="button" class="sec" data-exige="gerar"
+          onclick="formNota()">Nova nota</button>
+      </form>
+    </div>
+    ${(d.notas||[]).length ? (d.notas||[]).map((n,i)=>`
+      <div class="bloco-livro">
+        <div class="bloco-topo">
+          <h2>${n.numero}. ${esc(n.titulo)}</h2>
+          <div>
+            <button class="sec" data-exige="gerar" onclick="moveNota(${n.id},${n.numero-1})"
+              ${i===0?'disabled':''}>↑</button>
+            <button class="sec" data-exige="gerar" onclick="moveNota(${n.id},${n.numero+1})"
+              ${i===d.notas.length-1?'disabled':''}>↓</button>
+            <button class="sec" data-exige="gerar" onclick="formNota(${n.id})">Alterar</button>
+            <button class="sec" data-exige="gerar" onclick="excluiNota(${n.id},${n.numero})">Excluir</button>
+          </div></div>
+        <div class="nota-corpo">${esc(n.texto)}</div>
+        <p class="ajuda">${n.marcas.length
+          ? 'Marcada em: ' + n.marcas.map(m=>esc((P[m.peca]||m.peca)
+              + (m.conta ? ' — conta ' + m.conta : ''))).join('; ')
+          : 'Sem marcador: esta nota aparece na lista, mas nenhuma linha das demonstrações aponta para ela.'}</p>
+      </div>`).join('')
+    : `<div class="form-corpo"><p class="vazio">Nenhuma nota escrita para
+        ${d.exercicio}. Sem notas, as demonstrações saem com o roteiro do que
+        costuma ser exigido.</p></div>`}`;
+  aplicaPermissoes();
+}
+
+function formNota(id){
+  const d = NOTAS_EX || {pecas:{}, notas:[]};
+  const n = (d.notas||[]).find(x=>x.id===id) || {titulo:'', texto:'', marcas:[]};
+  const P = d.pecas || {};
+  $('#dlg-tit').textContent = id ? `Alterar a nota ${n.numero}` : 'Nova nota';
+  $('#dlg-sub').textContent = 'O texto é seu. Os marcadores dizem em que '
+    + 'linhas das demonstrações o número desta nota vai aparecer.';
+  $('#dlg-corpo').innerHTML = `
+    <div class="campo"><label for="nt-tit">Título</label>
+      <input id="nt-tit" value="${esc(n.titulo)}"
+        placeholder="ex.: Imobilizado"></div>
+    <div class="campo"><label for="nt-txt">Texto</label>
+      <textarea id="nt-txt" rows="9"
+        placeholder="O que esta nota explica.">${esc(n.texto)}</textarea></div>
+    <h3 class="sub-titulo">Marcadores</h3>
+    <p class="ajuda">Deixe a conta em branco para marcar a peça inteira.</p>
+    <div id="nt-marcas">${(n.marcas.length?n.marcas:[{peca:'BP',conta:''}])
+      .map((m,i)=>linhaMarca(P,m,i)).join('')}</div>
+    <button class="sec" style="margin-top:8px" onclick="addMarca()">+ Marcador</button>
+    <div class="acoes" style="margin-top:16px">
+      <button class="acao" onclick="salvaNota(${id||'null'})">Gravar</button>
+      <button class="sec" onclick="dlg.close()">Cancelar</button>
+    </div>`;
+  window.MARCAS_P = P;
+  dlg.showModal();
+}
+
+function linhaMarca(P, m, i){
+  return `<div class="linha-campos marca-linha">
+    <div class="campo"><label>Peça</label>
+      <select class="mk-peca">${Object.entries(P).map(([k,v])=>
+        `<option value="${k}"${m.peca===k?' selected':''}>${esc(v)}</option>`).join('')}</select></div>
+    <div class="campo"><label>Conta (opcional)</label>
+      <input class="cod mk-conta" list="lista-contas" value="${esc(m.conta||'')}"
+        placeholder="toda a peça"></div>
+    <div class="campo" style="flex:0"><label>&nbsp;</label>
+      <button class="x" onclick="this.closest('.marca-linha').remove()">&times;</button></div>
+  </div>`;
+}
+
+function addMarca(){
+  $('#nt-marcas').insertAdjacentHTML('beforeend',
+    linhaMarca(window.MARCAS_P||{}, {peca:'BP', conta:''}, 0));
+}
+
+async function salvaNota(id){
+  const marcas = [...document.querySelectorAll('.marca-linha')].map(l=>({
+    peca: l.querySelector('.mk-peca').value,
+    conta: l.querySelector('.mk-conta').value.trim()}));
+  const r = await enviar('nota/gravar', {
+    id, exercicio: (NOTAS_EX||{}).exercicio,
+    titulo: $('#nt-tit').value, texto: $('#nt-txt').value, marcas});
+  if(r.erro) return mostra('erro','Não foi possível gravar a nota:', r.erros||[r.erro]);
+  dlg.close(); mostra('ok', r.mensagem);
+  await abaNotas({exercicio:(NOTAS_EX||{}).exercicio});
+}
+
+async function excluiNota(id, numero){
+  if(!confirm(`Excluir a nota ${numero}? As seguintes serão renumeradas, e `
+    + 'os marcadores das demonstrações acompanham.')) return;
+  const r = await enviar('nota/excluir', {id});
+  if(r.erro) return mostra('erro','Não foi possível excluir:', r.erros||[r.erro]);
+  mostra('ok', r.mensagem);
+  await abaNotas({exercicio:(NOTAS_EX||{}).exercicio});
+}
+
+async function moveNota(id, para){
+  const r = await enviar('nota/mover', {id, para});
+  if(r.erro) return mostra('erro','Não foi possível mover:', r.erros||[r.erro]);
+  await abaNotas({exercicio:(NOTAS_EX||{}).exercicio});
+}
+
+/* A classificação que a DFC exige: cada conta em caixa, operacional,
+   investimento ou financiamento. O sistema sugere; quem escritura decide. */
+async function abaFluxos(){
+  const el = $('#conteudo-rotina');
+  const d = await api('fluxos');
+  const C = d.classes || {};
+  const sel = (c) => `<select onchange="classificaConta('${c.codigo}',this.value)">
+      <option value=""${c.fluxo?'':' selected'}>— não classificada</option>
+      ${Object.entries(C).map(([k,v])=>
+        `<option value="${k}"${c.fluxo===k?' selected':''}>${esc(v)}</option>`).join('')}
+    </select>`;
+  const faltam = d.contas.filter(c=>!c.fluxo).length;
+  el.innerHTML = `
+    <div class="form-corpo">
+      <p style="margin-top:0">A demonstração dos fluxos de caixa precisa saber,
+        de cada conta, em que atividade o dinheiro que passou por ela se
+        enquadra. O sistema <b>sugere</b> pela natureza da conta e pelo nome;
+        a decisão é de quem escritura — uma classificação errada produz uma
+        DFC que fecha e mente.</p>
+      <p class="ajuda">O padrão segue o item 34A do CPC 03 (R2): juros
+        recebidos e pagos e dividendos recebidos como operacionais;
+        dividendos e juros sobre capital próprio pagos como financiamento.
+        Classificação diferente é permitida, mas tem de ser divulgada em
+        nota — e a demonstração avisa quando foge do padrão.</p>
+      ${faltam ? `<div class="aviso-erro"><b>${faltam} conta(s) sem
+        classificação.</b> A DFC não é calculada enquanto houver conta com
+        movimento sem classificar.</div>` : ''}
+      <div class="acoes-livro">
+        <button class="acao" data-exige="plano" onclick="aplicaSugestoes(false)"
+          >Aplicar a sugestão às não classificadas</button>
+        <button class="sec" data-exige="plano" onclick="aplicaSugestoes(true)"
+          >Refazer todas pela sugestão</button>
+      </div>
+      ${(d.fora_do_padrao||[]).length ? `
+        <div class="aviso-erro" style="margin-top:12px">
+          <b>Classificações que fogem do que o item 34A encoraja:</b>
+          <ul>${d.fora_do_padrao.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+          Divulgue o tratamento adotado em nota explicativa.</div>` : ''}
+    </div>
+    <div class="rolagem"><table>
+      <thead><tr><th style="width:120px">Conta</th><th>Descrição</th>
+        <th style="width:230px">Atividade</th>
+        <th style="width:150px">Sem efeito caixa</th>
+        <th style="width:150px">Sugestão</th></tr></thead>
+      <tbody>${d.contas.map(c=>`<tr${c.fluxo?'':' class="inativa"'}>
+        <td class="cod">${esc(c.codigo)}</td>
+        <td>${esc(c.descricao)}</td>
+        <td>${sel(c)}</td>
+        <td><label class="marca-campo"><input type="checkbox"${c.sem_caixa?' checked':''}
+          onchange="marcaSemCaixa('${c.codigo}',this.checked)"> depreciação, provisão…</label></td>
+        <td class="fraco">${c.sugestao?esc(C[c.sugestao]||c.sugestao):'—'}</td>
+      </tr>`).join('')}</tbody></table></div>`;
+  aplicaPermissoes();
+}
+
+async function classificaConta(codigo, fluxo){
+  const r = await enviar('fluxo/classificar', {codigo, fluxo});
+  if(r.erro) return mostra('erro','Não foi possível classificar:', r.erros||[r.erro]);
+  mostra('ok', r.mensagem);
+}
+
+async function marcaSemCaixa(codigo, marcado){
+  const atual = (await api('fluxos')).contas.find(c=>c.codigo===codigo) || {};
+  const r = await enviar('fluxo/classificar',
+    {codigo, fluxo: atual.fluxo||'', sem_caixa: marcado});
+  if(r.erro) return mostra('erro','Não foi possível marcar:', r.erros||[r.erro]);
+  mostra('ok', r.mensagem);
+}
+
+async function aplicaSugestoes(todas){
+  if(todas && !confirm('Isso refaz a classificação de TODAS as contas pela '
+    + 'sugestão do sistema, inclusive as que você já ajustou. Continuar?')) return;
+  const r = await enviar('fluxo/classificar',
+    {aplicar_sugestoes:true, inclusive_marcadas: !!todas});
+  if(r.erro) return mostra('erro','Não foi possível:', r.erros||[r.erro]);
+  mostra('ok', r.mensagem);
+  await abaFluxos();
+}
+
+/* Demonstrações contábeis e relatórios de cadastro, em documento e em CSV. */
+async function abaRelatorios(p){
+  const q = p || estado();
+  const el = $('#conteudo-rotina');
+  const d = await api('relatorios', q.exercicio ? {exercicio:q.exercicio} : {});
+  const anos = d.exercicios || [];
+  el.innerHTML = `
+    <div class="form-corpo">
+      <h2 class="sub-titulo" style="margin-top:0">Demonstrações contábeis</h2>
+      <p class="ajuda">Balanço, DRE, Resultado Abrangente, Mutações do
+        Patrimônio Líquido e Lucros ou Prejuízos Acumulados, calculadas da
+        escrituração — com o espaço das notas explicativas. A companhia que
+        precisa publicá-las encontra aqui o conjunto do art. 176 da Lei
+        6.404/1976, menos a DFC, que o sistema ainda não calcula.</p>
+      <form class="barra" onsubmit="return irPara(event,'rotinas')">
+        <input type="hidden" name="aba" value="relatorios">
+        <div class="campo"><label for="r-ex">Exercício</label>
+          <select id="r-ex" name="exercicio">${anos.map(a=>
+            `<option value="${a}"${a===d.exercicio?' selected':''}>${a}</option>`).join('')}</select></div>
+        <button class="acao">Trocar</button>
+      </form>
+      ${d.pendencias.length ? `
+        <div class="aviso-erro"><b>Ainda não podem ser emitidas:</b>
+          <ul>${d.pendencias.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`
+      : `<div class="acoes-livro">
+          <button class="acao" onclick="window.open('/api/documento?doc=demonstracoes&exercicio=${d.exercicio}','_blank')"
+            >Gerar as demonstrações</button>
+          <span class="ajuda">Abre numa aba, pronto para imprimir ou salvar
+            em PDF.</span></div>`}
+    </div>
+    <h2 class="sub-titulo">Cadastros</h2>
+    <div class="rolagem"><table>
+      <thead><tr><th>Relatório</th><th class="num">Registros</th>
+        <th style="width:190px"></th></tr></thead>
+      <tbody>${(d.cadastros||[]).map(c=>`<tr>
+        <td>${esc(c.nome)}</td>
+        <td class="num">${ni.format(c.registros)}</td>
+        <td class="direita">
+          <button class="sec" onclick="window.open('/api/documento?doc=cadastro&alvo=${c.alvo}','_blank')">PDF</button>
+          <button class="sec" onclick="baixar('cadastro',{alvo:'${c.alvo}'})">CSV</button>
+        </td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* Livro Diário e Livro Razão fechados, para a Junta Comercial. */
+async function abaLivros(p){
+  const q = p || estado();
+  const de = q.de || PERIODO.de, ate = q.ate || PERIODO.ate;
+  const el = $('#conteudo-rotina');
+  const d = await api('livros', {de, ate});
+  const emitidos = d.emitidos || [];
+  el.innerHTML = `
+    <div class="form-corpo">
+      <p style="margin-top:0">Quem entrega a ECD não precisa destes livros: a
+        autenticação pelo SPED dispensa qualquer outra. Esta aba é para a
+        empresa que <b>não</b> entrega — ela continua tendo de autenticar o
+        livro na Junta Comercial.</p>
+      <p class="ajuda">Os livros são digitais: a Junta não recebe mais livro
+        em papel. O que sai daqui é o documento fechado, com termo de
+        abertura e de encerramento, folhas numeradas e os campos de
+        assinatura. Assine digitalmente e envie pela plataforma da sua
+        Junta — e confira o formato que ela exige, que varia por estado.</p>
+      <form class="barra" onsubmit="return irPara(event,'rotinas')">
+        <input type="hidden" name="aba" value="livros">
+        <div class="campo"><label for="lv-de">De</label>
+          <input type="date" id="lv-de" name="de" value="${de}"></div>
+        <div class="campo"><label for="lv-ate">Até</label>
+          <input type="date" id="lv-ate" name="ate" value="${ate}"></div>
+        <button class="acao">Conferir período</button>
+      </form>
+    </div>
+    ${(d.tipos||[]).map(t=>`
+    <div class="bloco-livro">
+      <div class="bloco-topo"><h2>${esc(t.nome)}</h2>
+        <span class="fraco">próximo número de ordem: ${t.proximo}</span></div>
+      ${t.pendencias.length ? `
+        <div class="aviso-erro"><b>Ainda não pode ser fechado:</b>
+          <ul>${t.pendencias.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`
+      : `<div class="acoes-livro">
+          <button class="acao" onclick="abreLivro('${t.tipo}','${de}','${ate}')"
+            >Gerar o livro</button>
+          <button class="sec" onclick="registraLivro('${t.tipo}','${de}','${ate}',${t.proximo})"
+            >Registrar como emitido</button>
+          <span class="ajuda">Gerar abre o documento numa aba, pronto para
+            imprimir ou salvar em PDF. Registrar guarda o número de ordem,
+            que é sequencial e não se repete.</span>
+        </div>`}
+    </div>`).join('')}
+    ${emitidos.length ? `
+    <h2 class="sub-titulo">Livros registrados</h2>
+    <div class="rolagem"><table>
+      <thead><tr><th>Livro</th><th class="num">Nº</th><th>Período</th>
+        <th class="num">Folhas</th><th class="num">Lançamentos</th>
+        <th>Emitido em</th></tr></thead>
+      <tbody>${emitidos.map(l=>`<tr>
+        <td>${esc((l.tipo==='diario'?'Livro Diário':'Livro Razão'))}</td>
+        <td class="num">${l.numero_ordem}</td>
+        <td class="cod">${data(l.dt_ini)} a ${data(l.dt_fim)}</td>
+        <td class="num">${l.folhas||'—'}</td>
+        <td class="num">${ni.format(l.lancamentos)}</td>
+        <td class="cod">${esc((l.emitido_em||'').slice(0,16))}</td>
+      </tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+
+function abreLivro(tipo, de, ate){
+  window.open(`/api/livro?tipo=${tipo}&de=${de}&ate=${ate}`, '_blank');
+}
+
+async function registraLivro(tipo, de, ate, proximo){
+  // O número de folhas só existe depois de o documento se paginar, e quem
+  // pagina é a própria página do livro. Então ela é aberta, medida e
+  // fechada -- em vez de o sistema estimar e errar.
+  mostra('ok', 'Medindo o livro…');
+  const aba = window.open(`/api/livro?tipo=${tipo}&de=${de}&ate=${ate}`, '_blank');
+  if(!aba) return mostra('erro', 'O navegador bloqueou a janela do livro. '
+    + 'Libere as janelas para este endereço e tente de novo.');
+  let folhas = 0;
+  for(let i = 0; i < 40 && !folhas; i++){
+    await new Promise(r=>setTimeout(r, 250));
+    try{ folhas = aba.FOLHAS_DO_LIVRO || 0; }catch(e){ /* ainda carregando */ }
+  }
+  if(!folhas) return mostra('erro', 'Não consegui ler o número de folhas do '
+    + 'documento. Confira na aba que abriu e registre de novo.');
+  const num = prompt(`O livro tem ${folhas} folhas.\n\n`
+    + 'Número de ordem para registrá-lo:', proximo);
+  if(num === null) return;
+  const r = await enviar('livro/registrar',
+    {tipo, de, ate, folhas, numero_ordem: num});
+  if(r.erro) return mostra('erro','Não foi possível registrar:', r.erros||[r.erro]);
+  mostra('ok', r.mensagem);
+  await abaLivros({de, ate});
+}
+
+async function abaReferencial(p){
+  const data = (p||estado()).data || (CFG.exercicio_aberto+'-12-31');
+  const d = await api('referencial/conferir', {data});
+  const el = $('#conteudo-rotina');
+  const grupos = Object.entries(d.achados).filter(([,v])=>v.length);
+  el.innerHTML = `
+    <div class="form-corpo">
+      <p style="margin-top:0">Passa pelas seis regras da amarração todas as
+        ${ni.format(d.contas)} contas do plano, do jeito que o PVA faria.
+        Como a amarração tem vigência, a resposta depende da data.</p>
+      <div class="linha-campos">
+        <div class="campo"><label for="rc-data">Conferir a situação em</label>
+          <input type="date" id="rc-data" value="${esc(data)}"
+            onchange="abaReferencial({data:this.value})"></div>
+      </div>
+      <div class="ficha" style="margin:14px 0">
+        <div><dt>Perfil fiscal</dt><dd>${esc(d.perfil.regime)} — ${esc(d.perfil.segmento)}
+          <span class="cod">(${d.perfil.tabelas.join(' + ')})</span></dd></div>
+        <div><dt>Problemas encontrados</dt>
+          <dd><span class="selo ${d.problemas?'alerta':'certo'}">${
+            d.problemas || 'nenhum'}</span></dd></div>
+        <div><dt>Referenciais usados por mais de uma conta</dt>
+          <dd class="cod">${d.compartilhados.length} <span class="ajuda">(a ECD admite)</span></dd></div>
+      </div>
+      ${d.problemas ? grupos.map(([k,v])=>`
+        <div class="aviso-erro"><b>${esc(d.titulos[k])} — ${v.length}</b>
+          <table style="margin-top:9px"><tbody>${v.slice(0,40).map(x=>
+            `<tr><td class="cod">${esc(x[0])}</td><td>${esc(x[1])}</td>
+             <td>${esc(x[2]||'')}</td></tr>`).join('')}</tbody></table>
+          ${v.length>40?`<p class="ajuda">e mais ${v.length-40}</p>`:''}</div>`).join('')
+        : `<div class="aviso-ok">Nenhum problema de amarração em
+            ${esc(data.slice(8,10)+'/'+data.slice(5,7)+'/'+data.slice(0,4))}.
+            As seis regras passam em todo o plano.</div>`}
+      <p class="ajuda" style="margin-top:14px">
+        As regras: a conta referencial tem de ser analítica; toda conta
+        analítica precisa de referencial; a natureza tem de ser compatível; a
+        conta referencial tem de estar vigente na data; conta sintética não leva
+        referencial; e várias contas podem compartilhar um referencial, nunca o
+        contrário.</p>
+    </div>`;
+}
+
+async function abaEncerramento(){
+  const ano = CFG.exercicio_aberto;
+  const d = await api('encerramento',{exercicio:ano});
+  const el = $('#conteudo-rotina');
+  const res = -(d.total_resultado + d.saldo_apuracao);
+  el.innerHTML = `
+    <div class="form-corpo">
+      <p style="margin-top:0">O encerramento zera as contas de resultado contra a conta de
+        apuração <b class="cod">${esc(d.conta_apuracao)}</b>, leva o saldo apurado ao
+        patrimônio líquido em <b class="cod">${esc(d.conta_acumulado)}</b> e gera os saldos
+        de abertura do exercício seguinte.</p>
+      ${d.ja_encerrado?'<div class="aviso-ok">Este exercício já foi encerrado.</div>':''}
+      ${!d.contas.length?`<p class="vazio">Não há movimento de resultado em ${ano}.</p>`:`
+      <dl class="somatorio" style="border:1px solid var(--linha);border-radius:var(--r)">
+        <div><dt>Exercício</dt><dd>${ano}</dd></div>
+        <div><dt>Contas de resultado</dt><dd>${d.contas.length}</dd></div>
+        <div><dt>${res>=0?'Lucro apurado':'Prejuízo apurado'}</dt>
+          <dd class="${res>=0?'fecha':'nao-fecha'}">${money(Math.abs(res))}</dd></div>
+      </dl>
+      <div class="rolagem" style="max-height:330px;margin-top:14px"><table>
+        <thead><tr><th style="width:150px">Conta</th><th>Descrição</th>
+          <th class="num">Saldo a transferir</th></tr></thead>
+        <tbody>${d.contas.map(c=>`<tr><td class="cod">${esc(c.conta)}</td>
+          <td>${esc(c.descricao||'')}</td><td class="num">${saldoDC(c.saldo)}</td></tr>`).join('')}
+        </tbody></table></div>`}
+    </div>
+    ${d.contas.length&&!d.ja_encerrado?`<div class="acoes">
+      <button class="acao" data-exige="encerrar" onclick="encerrar(${ano},false)">Encerrar ${ano}</button>
+      <button class="sec" onclick="encerrar(${ano},true)">Simular</button>
+      <span class="fraco" style="font-size:12.5px">Depois de encerrado, ${ano} fica
+        bloqueado para novos lançamentos.</span>
+    </div>`:''}`;
+}
+
+async function encerrar(ano, simular){
+  if(!simular && !confirm(`Encerrar o exercício de ${ano}?\n\n`
+      +`Os lançamentos de apuração serão escriturados e ${ano} ficará bloqueado.`)) return;
+  const r = await enviar('exercicio/encerrar', {exercicio:ano, simular});
+  if(r.erro) return mostra('erro','Não foi possível encerrar:', r.erros||[r.erro]);
+  await recarregaConfig();
+  mostra('ok', r.mensagem);
+  if(!simular) setTimeout(()=>vRotinas(), 400);
+}
+
+async function abaConciliacao(){
+  const p = estado();
+  const conta = p.conta || '';
+  const el = $('#conteudo-rotina');
+  if(!conta){
+    const d = await api('conciliacao');
+    el.innerHTML = `
+      <div class="form-corpo">
+        <p style="margin-top:0">Importe o extrato em CSV com colunas de data, histórico e
+          valor. O sistema casa cada linha com a escrituração por valor e data.</p>
+        <div class="linha-campos">
+          <div class="campo"><label for="e-conta">Conta do banco</label>
+            <input class="cod" id="e-conta" list="lista-contas"
+              value="${esc(contaDeBanco())}" placeholder="código da conta"></div>
+          <div class="campo cresce"><label for="e-arq">Arquivo CSV</label>
+            <input type="file" id="e-arq" accept=".csv,.txt"></div>
+        </div>
+        <button class="acao" onclick="importaExtrato()">Importar extrato</button>
+      </div>
+      ${d.contas&&d.contas.length?`<div class="rolagem"><table>
+        <thead><tr><th style="width:150px">Conta</th><th>Descrição</th>
+          <th class="num">Linhas</th><th class="num">Pendentes</th><th style="width:130px"></th></tr></thead>
+        <tbody>${d.contas.map(c=>`<tr><td class="cod">${esc(c.conta)}</td>
+          <td>${esc(c.descricao||'')}</td><td class="num">${c.n}</td>
+          <td class="num">${c.pend}</td>
+          <td><button class="sec" onclick="location.hash='#/rotinas?aba=conciliacao&conta=${c.conta}'"
+            >Conferir</button></td></tr>`).join('')}</tbody></table></div>`:''}
+      <datalist id="lista-contas">${CONTAS.filter(c=>c.tipo==='A').map(c=>
+        `<option value="${c.codigo}">${esc(c.codigo+' — '+c.descricao)}</option>`).join('')}</datalist>`;
+    return;
+  }
+  const d = await api('conciliacao',{conta, de:`${CFG.exercicio_aberto}-01-01`,
+                                     ate:`${CFG.exercicio_aberto}-12-31`});
+  el.innerHTML = `
+    <div class="form-corpo">
+      <p style="margin-top:0"><b class="cod">${esc(conta)}</b> ·
+        ${d.pares.length} par(es) sugerido(s) ·
+        ${d.extrato_sem_par.length} só no extrato ·
+        ${d.escrituracao_sem_par.length} só na escrituração
+        <button class="sec" style="margin-left:12px"
+          onclick="location.hash='#/rotinas?aba=conciliacao'">Voltar</button></p>
+    </div>
+    ${d.pares.length?`<div class="rolagem"><table>
+      <thead><tr><th style="width:92px">Data</th><th>Extrato</th>
+        <th style="width:150px">Lançamento</th><th>Histórico</th>
+        <th class="num">Valor</th></tr></thead>
+      <tbody>${d.pares.map(p=>`<tr>
+        <td class="dt">${data(p.extrato.data)}</td>
+        <td>${esc(p.extrato.descricao)}</td>
+        <td class="cod">${esc(p.partida.numero)}</td>
+        <td><div class="hist">${esc(p.partida.historico||'')}</div></td>
+        <td class="num">${money(p.extrato.valor)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="acoes"><button class="acao" onclick='conciliar(${
+        JSON.stringify(d.pares.map(p=>({extrato_id:p.extrato.id, partida_id:p.partida.id})))
+      })'>Conciliar os ${d.pares.length} pares</button></div>`
+    :'<p class="vazio">Nada a conciliar automaticamente neste período.</p>'}
+    ${d.extrato_sem_par.length?`
+      <h3 class="sub-titulo" style="margin:22px 16px 8px;font-size:16px">Só no extrato</h3>
+      <div class="rolagem" style="max-height:260px"><table>
+        <thead><tr><th style="width:92px">Data</th><th>Descrição</th>
+          <th class="num">Valor</th></tr></thead>
+        <tbody>${d.extrato_sem_par.map(e=>`<tr><td class="dt">${data(e.data)}</td>
+          <td>${esc(e.descricao)}</td><td class="num">${money(e.valor)}</td></tr>`).join('')}
+        </tbody></table></div>`:''}
+    ${d.escrituracao_sem_par.length?`
+      <h3 class="sub-titulo" style="margin:22px 16px 8px;font-size:16px">Só na escrituração</h3>
+      <div class="rolagem" style="max-height:260px"><table>
+        <thead><tr><th style="width:92px">Data</th><th style="width:150px">Lançamento</th>
+          <th>Histórico</th><th class="num">Valor</th></tr></thead>
+        <tbody>${d.escrituracao_sem_par.map(p=>`<tr><td class="dt">${data(p.data)}</td>
+          <td class="cod">${esc(p.numero)}</td>
+          <td><div class="hist">${esc(p.historico||'')}</div></td>
+          <td class="num">${money(p.debito||p.credito)}</td></tr>`).join('')}
+        </tbody></table></div>`:''}`;
+}
+
+async function importaExtrato(){
+  const arq = $('#e-arq').files[0];
+  if(!arq) return mostra('erro','Escolha o arquivo do extrato.');
+  const texto = await arq.text();
+  const r = await enviar('extrato/importar', {conta:$('#e-conta').value.trim(), texto});
+  if(r.erro) return mostra('erro','Não foi possível importar:', r.erros||[r.erro]);
+  mostra('ok', r.mensagem); vRotinas();
+}
+async function conciliar(pares){
+  const r = await enviar('extrato/conciliar', {pares});
+  if(r.erro) return mostra('erro','Não foi possível conciliar:', r.erros||[r.erro]);
+  mostra('ok', r.mensagem); vRotinas();
+}
+
+async function abaEcd(){
+  const el = $('#conteudo-rotina');
+  // os exercícios que esta empresa tem, do mais recente ao mais antigo --
+  // não um ano escrito aqui, que numa base nova não existiria
+  const anos = EXERCICIOS.length
+    ? EXERCICIOS.map(e=>e.ano).sort((a,b)=>b-a)
+    : [CFG.exercicio_aberto];
+  el.innerHTML = `
+    <div class="form-corpo">
+      <p style="margin-top:0">Produz o arquivo da Escrituração Contábil Digital a partir
+        dos lançamentos escriturados. Rascunhos ficam de fora: só a escrituração
+        definitiva entra no arquivo.</p>
+      <div class="linha-campos">
+        <div class="campo"><label for="ecd-ano">Exercício</label>
+          <select id="ecd-ano">${anos.map(a=>`<option value="${a}">${a}</option>`).join('')}</select></div>
+      </div>
+      <button class="acao" data-exige="gerar" onclick="geraEcd()">Gerar arquivo</button>
+      <p class="ajuda" style="margin-top:12px">O arquivo precisa ser validado no PVA da
+        Receita antes de transmitir. A assinatura digital é feita lá.</p>
+    </div>
+    <div id="res-ecd"></div>`;
+}
+
+async function geraEcd(){
+  const ano = $('#ecd-ano').value;
+  $('#res-ecd').innerHTML = '<p class="vazio">Gerando…</p>';
+  const r = await enviar('ecd/gerar', {exercicio:ano});
+  if(r.erro){ $('#res-ecd').innerHTML='';
+    return mostra('erro','Não foi possível gerar:', r.erros||[r.erro]); }
+  $('#res-ecd').innerHTML = `
+    <dl class="somatorio">
+      <div><dt>Linhas</dt><dd>${ni.format(r.linhas)}</dd></div>
+      <div><dt>Lançamentos</dt><dd>${ni.format(r.lancamentos)}</dd></div>
+      <div><dt>Contas</dt><dd>${ni.format(r.contas)}</dd></div>
+      <div><dt>Históricos</dt><dd>${ni.format(r.historicos)}</dd></div>
+      ${r.rascunhos_ignorados?`<div><dt>Rascunhos ignorados</dt>
+        <dd class="nao-fecha">${r.rascunhos_ignorados}</dd></div>`:''}
+    </dl>
+    <div class="acoes">
+      <a class="acao" style="text-decoration:none;display:inline-block"
+         href="/arquivos/${encodeURIComponent(r.nome)}" download>Baixar ${esc(r.nome)}</a>
+    </div>`;
+}
+
+/* ===================================================== Demonstrações */
+async function vDemonstracoes(){
+  const p = estado();
+  const tipo = p.tipo||'BP';
+  carregando();
+  const d = await api('demonstracao',{tipo, ano:p.ano||'', periodo:p.periodo||'',
+                                      movimentadas:p.mov||'1',
+                                      zerados:p.mov==='0'?'1':'0'});
+  const nomes = {BP:'Balanço patrimonial', DRE:'Demonstração do resultado',
+                 DMPL:'Mutações do patrimônio líquido'};
+  const aba = t => `<button aria-selected="${t===tipo}"
+      onclick="location.hash='#/demonstracoes?tipo=${t}&ano=${d.ano}'">${nomes[t]}</button>`;
+  const corpo = d.linhas.length ? `<table>
+      <thead><tr><th style="width:150px">Código</th><th>Descrição</th>
+        <th class="num">Saldo inicial</th><th class="num">Saldo final</th></tr></thead>
+      <tbody>${d.linhas.map(l=>`
+        <tr class="${l.ind_cod_agl==='T'?'sintetica':''}">
+          <td class="cod">${esc(l.cod_agl)}</td>
+          <td style="padding-left:${((l.nivel||1)-1)*14+12}px">${esc(l.descricao)}</td>
+          <td class="num ${l.dc_ini==='C'?'cre':''}">${money(l.vl_ini)}${l.vl_ini?' '+l.dc_ini:''}</td>
+          <td class="num ${l.dc_fim==='C'?'cre':''}">${money(l.vl_fim)}${l.vl_fim?' '+l.dc_fim:''}</td>
+        </tr>`).join('')}</tbody></table>`
+    : `<p class="vazio">Nada a demonstrar em ${d.ano}: o exercício ainda não
+         tem lançamento escriturado.</p>`;
+  const eq = d.equacao || {};
+  tela.innerHTML = `
+    <div class="titulo"><h1>Demonstrações</h1>
+      <span class="per">${d.de?data(d.de)+' a '+data(d.periodo):''}</span></div>
+    <p class="sub">${d.somente_transmitida
+      ? 'Como foram transmitidas à Receita, trimestre a trimestre. Esta é a versão de consulta: ela não recalcula.'
+      : 'Calculadas da escrituração, trimestre a trimestre. São as mesmas que vão para o bloco J da ECD — não há duas versões do balanço desta empresa.'
+        + (d.transmitida ? ' A ECD deste exercício já foi transmitida: confira se estas demonstrações batem com as que foram enviadas.' : '')}</p>
+    ${d.somente_transmitida?'':
+      eq.fecha===false?`<div class="aviso-erro"><b>O balanço não fecha.</b>
+       Ativo de ${money(eq.ativo)} contra passivo, patrimônio líquido e
+       resultado de ${money((eq.passivo||0)+(eq.resultado||0)+(eq.apuracao||0))}
+       — diferença de ${money(eq.diferenca)}. Confira a escrituração do
+       período antes de usar esta demonstração.</div>`
+     :`<div class="aviso-ok" style="margin-bottom:14px">Ativo igual a passivo
+       mais patrimônio líquido e resultado, em ${data(d.periodo)}.</div>`}
+    <div class="abas">${['BP','DRE','DMPL'].map(aba).join('')}</div>
+    <div class="painel">
+      <form class="barra" onsubmit="return irPara(event,'demonstracoes')">
+        <input type="hidden" name="tipo" value="${tipo}">
+        <div class="campo"><label for="ano">Exercício</label>
+          <select id="ano" name="ano">${d.anos.map(a=>
+            `<option value="${a}"${a==d.ano?' selected':''}>${a}</option>`).join('')}</select></div>
+        <div class="campo"><label for="periodo">Período</label>
+          <select id="periodo" name="periodo">${d.periodos.map(x=>
+            `<option value="${x}"${x===d.periodo?' selected':''}>encerrado em ${data(x)}</option>`).join('')}</select></div>
+        <div class="campo"><label for="mov">Linhas</label>
+          <select id="mov" name="mov">
+            <option value="1"${p.mov!=='0'?' selected':''}>Somente com saldo</option>
+            <option value="0"${p.mov==='0'?' selected':''}>Todas, como transmitida</option>
+          </select></div>
+        <button class="acao">Exibir</button>
+      </form>
+      <div class="rolagem">${corpo}</div>
+    </div>`;
+}
+
+/* ===================================================== Busca */
+async function vBusca(){
+  const p = estado(), termo = p.q||'';
+  tela.innerHTML = `
+    <div class="titulo"><h1>Busca</h1></div>
+    <p class="sub">Procura em históricos, parceiros e nomes de conta nas 8.269 partidas.
+      Acentos são ignorados.</p>
+    <div class="painel">
+      <form class="barra" onsubmit="return irPara(event,'busca')">
+        <div class="campo cresce"><label for="q">Termo</label>
+          <input id="q" name="q" value="${esc(termo)}" placeholder="ex.: rescisão, subvenção, depreciação" autofocus></div>
+        <button class="acao">Procurar</button>
+      </form>
+      <div id="res"></div>
+    </div>`;
+  if(!termo) { $('#res').innerHTML = '<p class="vazio">Informe um termo para começar.</p>'; return; }
+  $('#res').innerHTML = '<p class="vazio">Procurando…</p>';
+  const d = await api('busca',{q:termo});
+  if(d.aviso){ $('#res').innerHTML = `<p class="vazio">${esc(d.aviso)}</p>`; return; }
+  $('#res').innerHTML = d.itens.length ? `
+    <div class="rolagem"><table>
+      <thead><tr><th style="width:92px">Data</th><th style="width:135px">Lançamento</th>
+        <th style="width:130px">Conta</th><th style="width:28%">Referência</th>
+        <th>Histórico</th>
+        <th class="num">Débito</th><th class="num">Crédito</th></tr></thead>
+      <tbody>${d.itens.map(l=>`
+        <tr class="clicavel" onclick="verLanc(${l.lanc_id})">
+          <td class="dt">${data(l.data)}</td>
+          <td class="cod">${esc(l.numero)}</td>
+          <td class="cod fraco" title="${esc(l.conta_nome)}">${esc(l.conta)}</td>
+          <td><div class="hist">${esc(l.referencia||l.texto_ecd)}</div></td>
+          <td><div class="hist fraco">${esc(l.historico)}</div></td>
+          <td class="num">${l.debito?money(l.debito):''}</td>
+          <td class="num cre">${l.credito?money(l.credito):''}</td>
+        </tr>`).join('')}</tbody></table></div>
+    ${d.total>300?`<p class="paginacao">Exibindo os 300 mais recentes de ${ni.format(d.total)} resultados.</p>`:`<p class="paginacao">${ni.format(d.total)} resultados.</p>`}`
+    : '<p class="vazio">Nada encontrado.</p>';
+}
+
+/* ===================================================== detalhe do lançamento */
+let LANC_ABERTO = null;   // o lançamento aberto no diálogo, com partidas
+async function verLanc(id){
+  $('#dlg-tit').textContent = 'Carregando…';
+  $('#dlg-sub').textContent = '';
+  $('#dlg-corpo').innerHTML = '';
+  dlg.showModal();
+  const d = await api('lancamento',{id});
+  LANC_ABERTO = d;
+  const l = d.lancamento;
+  const td = d.partidas.reduce((s,p)=>s+p.debito,0);
+  const tc = d.partidas.reduce((s,p)=>s+p.credito,0);
+  $('#dlg-tit').textContent = l.numero;
+  $('#dlg-sub').innerHTML = `${data(l.data)} · ${esc(l.diario)}`
+    + (l.num_ecd ? ` · nº ${l.num_ecd} na ECD ${l.ano}` : '')
+    + (l.situacao==='Cancelado' ? ' · <span class="neg">cancelado</span>' : '')
+    + (l.referencia ? `<br>${esc(l.referencia)}` : '');
+  $('#dlg-corpo').innerHTML =
+    (l.historico ? `<div class="fundamento"><h3>Histórico</h3>
+         <p>${esc(l.historico)}</p></div>` : '')
+    + `<table>
+    <thead><tr><th style="width:130px">Conta</th><th>Conta e referência</th>
+      <th class="num">Débito</th><th class="num">Crédito</th></tr></thead>
+    <tbody>${d.partidas.map(p=>`
+      <tr><td class="cod"><a href="#/razao?conta=${p.conta}" onclick="dlg.close()">${p.conta}</a></td>
+        <td><strong style="font-weight:600">${esc(p.conta_nome)}</strong>
+          <div class="fraco" style="font-size:12.5px">${esc(p.referencia||p.texto_ecd)}</div></td>
+        <td class="num">${p.debito?money(p.debito):''}</td>
+        <td class="num cre">${p.credito?money(p.credito):''}</td></tr>`).join('')}
+    </tbody>
+    <tfoot><tr><td colspan="2">Totais</td>
+      <td class="num">${money(td)}</td>
+      <td class="num cre">${money(tc)}</td></tr></tfoot></table>`
+    + trilhaLanc(d) + retificacoesLanc(d)
+    + `<div id="dlg-msg"></div><div id="dlg-painel"></div>`
+    + barraLanc(d);
+}
+
+/* ------------------------------------------------- quem fez o quê, e quando
+   Num escritório esta é a informação que falta quando algo dá errado: quem
+   digitou e quem conferiu são pessoas diferentes, e é essa separação que a
+   autorização existe para registrar. */
+function trilhaLanc(d){
+  const l = d.lancamento, p = [];
+  if(l.criado_por) p.push(`digitado por <strong>${esc(l.criado_por)}</strong>`
+    + (l.criado_em ? ` em ${data(l.criado_em.slice(0,10))}` : ''));
+  if(l.autorizado_por) p.push(`autorizado por <strong>${esc(l.autorizado_por)}</strong>`
+    + (l.autorizado_em ? ` em ${data(l.autorizado_em.slice(0,10))}` : ''));
+  const rotulo = {rascunho:'Rascunho', autorizado:'Autorizado, aguardando escrituração',
+                  escriturado:'Escriturado', cancelado:'Cancelado'}[l.estado] || l.estado;
+  return `<p class="fraco" style="margin:14px 0 0;font-size:12.5px">
+    <strong>${esc(rotulo)}</strong>${p.length ? ' · '+p.join(' · ') : ''}
+    ${l.ind_lcto==='X' ? ' · <strong>lançamento extemporâneo (tipo X na ECD)</strong>' : ''}</p>`;
+}
+
+/* As retificações que recaíram sobre este lançamento, e -- se ele próprio
+   for uma retificação -- o lançamento que ele corrige. Sem isto, os dois
+   lados da correção ficam no Diário sem nada que os ligue na tela. */
+function retificacoesLanc(d){
+  const nome = {estorno:'Estorno', transferencia:'Transferência',
+                complementacao:'Complementação'};
+  let h = '';
+  if(d.retifica) h += `<p class="fraco" style="font-size:12.5px;margin:6px 0 0">
+    Retifica o lançamento <a href="#" onclick="verLanc(${d.retifica.id});return false"
+    >${esc(d.retifica.numero)}</a>, de ${data(d.retifica.data)}.</p>`;
+  if((d.retificacoes||[]).length) h += `<div class="fundamento" style="margin-top:14px">
+    <h3>Retificações deste lançamento</h3><ul style="margin:0;padding-left:18px">
+    ${d.retificacoes.map(r=>`<li><a href="#" onclick="verLanc(${r.id});return false"
+      >${esc(r.numero)}</a> — ${esc(nome[r.retificacao]||'retificação')},
+      ${data(r.data)}${r.ind_lcto==='X'?' (extemporâneo)':''}</li>`).join('')}
+    </ul></div>`;
+  return h;
+}
+
+/* ------------------------------------------------------- a barra de ações
+   O que aparece depende do estado do lançamento e da permissão de quem
+   olha. Botão que a pessoa não pode usar não é desenhado: oferecer e depois
+   recusar ensina a desconfiar da tela. */
+function barraLanc(d){
+  const l = d.lancamento, b = [];
+  const bt = (acao, rotulo, classe) =>
+    `<button class="${classe||'sec'}" onclick="${acao}">${rotulo}</button>`;
+
+  if(l.estado === 'rascunho' || l.estado === 'autorizado'){
+    if(podeFazer('lancar'))
+      b.push(bt(`dlg.close();location.hash='#/escriturar?id=${l.id}'`, 'Editar'));
+
+    if(l.estado === 'rascunho' && podeFazer('autorizar')){
+      /* Quem digitou não autoriza o próprio lançamento. O servidor recusa de
+         todo jeito; aqui a tela explica antes, em vez de deixar a pessoa
+         descobrir pelo erro. */
+      if(d.usuario && l.criado_por && d.usuario === l.criado_por)
+        b.push(`<span class="fraco" style="font-size:12.5px;align-self:center">
+          Você digitou este lançamento; a autorização é de outra pessoa.</span>`);
+      else
+        b.push(bt(`acaoLanc('autorizar',${l.id})`, 'Autorizar'));
+    }
+    if(l.estado === 'autorizado' && podeFazer('autorizar'))
+      b.push(bt(`painelLanc('devolver',${l.id})`, 'Devolver'));
+
+    if(podeFazer('escriturar')){
+      const trava = l.estado === 'rascunho' && d.exige_autorizacao;
+      b.push(trava
+        ? `<button class="sec" disabled title="Esta empresa exige autorização antes da escrituração">Escriturar</button>`
+        : bt(`acaoLanc('escriturar',${l.id})`, 'Escriturar', 'acao'));
+    }
+  }
+
+  if(podeFazer('lancar'))
+    b.push(bt(`painelLanc('duplicar',${l.id})`, 'Duplicar'));
+
+  if(l.estado === 'rascunho' && podeFazer('lancar'))
+    b.push(bt(`acaoLanc('excluir',${l.id})`, 'Excluir'));
+
+  if(l.estado === 'escriturado' && podeFazer('estornar')){
+    b.push(bt(`painelLanc('estornar',${l.id})`, 'Estornar'));
+    b.push(bt(`painelLanc('transferir',${l.id})`, 'Transferir conta'));
+    b.push(bt(`painelLanc('complementar',${l.id})`, 'Complementar valor'));
+  }
+
+  if(!b.length) return '';
+  const nota = l.estado === 'escriturado'
+    ? `<p class="fraco" style="font-size:12.5px;margin:10px 0 0">
+       Lançamento escriturado não se altera. A ITG 2000 (R1), item 31, corrige
+       por estorno, transferência ou complementação — e o histórico da
+       correção leva o motivo, a data e o número deste lançamento.</p>` : '';
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;
+    padding-top:14px;border-top:1px solid var(--linha)">${b.join('')}</div>${nota}`;
+}
+
+/* --------------------------------------------------- ações sem formulário */
+async function acaoLanc(acao, id){
+  const r = await enviar('lancamento/'+acao, {id});
+  if(r.erro) return msgLanc('erro', r.erro, r.erros);
+  await concluiLanc(acao, id, r);
+}
+
+/* Depois de uma ação bem-sucedida, o diálogo se recarrega em vez de fechar:
+   quem clicou vê o estado novo e a retificação recém-criada na lista, no
+   mesmo lugar onde clicou. Fechar e redesenhar a tela de trás apagava o
+   aviso antes de alguém ler. */
+async function concluiLanc(acao, id, r){
+  render();                                  // a tela de trás se atualiza
+  if(acao === 'excluir'){ dlg.close(); return mostra('ok', r.mensagem); }
+  if(acao === 'duplicar' && r.id){
+    dlg.close();
+    mostra('ok', r.mensagem);
+    location.hash = '#/escriturar?id='+r.id;
+    return;
+  }
+  await verLanc(id);
+  msgLanc('ok', r.mensagem);
+}
+
+function msgLanc(tipo, texto, lista){
+  const el = $('#dlg-msg');
+  if(!el) return mostra(tipo, texto, lista);
+  /* O servidor manda a lista de erros e também a lista juntada numa frase.
+     Mostrar as duas repete a mesma linha quando o erro é um só. */
+  const itens = (lista || []).filter(e => e !== texto);
+  el.innerHTML = `<div class="${tipo==='erro'?'aviso-erro':'aviso-ok'}"
+    style="margin-top:14px">${itens.length ? `<b>${esc(texto)}</b>` : esc(texto)}
+    ${itens.length?`<ul>${itens.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}</div>`;
+  el.scrollIntoView({block:'nearest'});
+}
+
+/* ------------------------------------- os painéis que pedem motivo e dados */
+let TROCAS = {}, COMPL = [];
+
+function painelLanc(acao, id){
+  const d = LANC_ABERTO, l = d.lancamento;
+  const hoje = new Date().toISOString().slice(0,10);
+  const campos = `<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px">
+    <label style="display:block">Data da correção<br>
+      <input type="date" id="rt-data" value="${hoje}"></label>
+    <label style="display:block;flex:1;min-width:240px">Motivo<br>
+      <input id="rt-motivo" style="width:100%"
+        placeholder="por que está sendo corrigido"></label>
+  </div>
+  <p class="fraco" style="font-size:12px;margin:6px 0 0">O motivo entra no
+    histórico da correção, junto com a data e o número do lançamento de
+    origem, como exige o item 32 da ITG 2000 (R1).</p>`;
+  let corpo = '', titulo = '';
+
+  if(acao === 'duplicar'){
+    titulo = 'Duplicar';
+    corpo = `<p class="fraco" style="font-size:13px">Cria um rascunho novo com
+      as contas, os valores e o histórico deste lançamento. O original não é
+      tocado, e a cópia passa pela conferência antes de ser escriturada.</p>
+      <label>Data do novo lançamento <input type="date" id="rt-data" value="${hoje}"></label>`;
+  }
+  if(acao === 'devolver'){
+    titulo = 'Devolver para correção';
+    corpo = `<p class="fraco" style="font-size:13px">O lançamento volta a
+      rascunho e a autorização é desfeita.</p>
+      <label>Motivo <input id="rt-motivo" placeholder="o que precisa ser corrigido"></label>`;
+  }
+  if(acao === 'estornar'){
+    titulo = 'Estornar (ITG 2000, item 33)';
+    corpo = `<p class="fraco" style="font-size:13px">Lançamento inverso, que
+      anula este por inteiro. Os dois permanecem no Diário.</p>
+      ${campos}`;
+  }
+  if(acao === 'transferir'){
+    titulo = 'Transferir para a conta certa (item 34)';
+    TROCAS = {};
+    corpo = `<p class="fraco" style="font-size:13px">Para o valor que foi
+      parar em conta indevida. Informe a conta certa ao lado da partida
+      errada — o sistema monta os dois lados do lançamento.</p>
+      <table><thead><tr><th>Partida deste lançamento</th>
+        <th style="width:180px">Conta certa</th></tr></thead><tbody>
+      ${d.partidas.map(p=>`<tr>
+        <td><span class="cod">${p.conta}</span> ${esc(p.conta_nome)}
+          <div class="fraco" style="font-size:12px">
+            ${p.debito?'débito':'crédito'} de ${money(p.debito||p.credito)}</div></td>
+        <td><input placeholder="código" style="width:100%"
+             oninput="TROCAS[${p.id}]=this.value.trim()"></td></tr>`).join('')}
+      </tbody></table>${campos}`;
+  }
+  if(acao === 'complementar'){
+    titulo = 'Complementar o valor (item 35)';
+    COMPL = [{conta:'',dc:'D',valor:''},{conta:'',dc:'C',valor:''}];
+    corpo = `<p class="fraco" style="font-size:13px">Para valor lançado a
+      maior ou a menor. Informe só a diferença — as partidas precisam fechar
+      entre si.</p><div id="rt-compl"></div>
+      <div style="margin-top:8px"><button class="sec" type="button"
+        onclick="COMPL.push({conta:'',dc:'D',valor:''});desenhaCompl()"
+        >+ Acrescentar partida</button></div>${campos}`;
+  }
+
+  $('#dlg-msg').innerHTML = '';
+  $('#dlg-painel').innerHTML = `<div class="painel" style="margin-top:16px;padding:14px">
+    <h3 style="margin:0 0 10px">${titulo}</h3>${corpo}
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="acao" onclick="confirmaLanc('${acao}',${id})">Confirmar</button>
+      <button class="sec" onclick="$('#dlg-painel').innerHTML=''">Cancelar</button>
+    </div></div>`;
+  if(acao === 'complementar') desenhaCompl();
+  $('#dlg-painel').scrollIntoView({block:'nearest'});
+}
+
+function desenhaCompl(){
+  $('#rt-compl').innerHTML = `<table><thead><tr><th style="width:150px">Conta</th>
+    <th style="width:70px">D/C</th><th class="num">Valor</th><th></th></tr></thead>
+    <tbody>${COMPL.map((p,i)=>`<tr>
+      <td><input value="${esc(p.conta)}" placeholder="código" style="width:100%"
+           oninput="COMPL[${i}].conta=this.value.trim()"></td>
+      <td><select onchange="COMPL[${i}].dc=this.value">
+        <option value="D"${p.dc==='D'?' selected':''}>D</option>
+        <option value="C"${p.dc==='C'?' selected':''}>C</option></select></td>
+      <td><input class="val" value="${esc(p.valor)}" placeholder="0,00"
+           oninput="COMPL[${i}].valor=this.value"></td>
+      <td>${COMPL.length>2?`<button class="sec" type="button"
+           onclick="COMPL.splice(${i},1);desenhaCompl()">&times;</button>`:''}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+async function confirmaLanc(acao, id){
+  const v = s => (($(s)||{}).value || '').trim();
+  const corpo = {id, data: v('#rt-data') || undefined, motivo: v('#rt-motivo')};
+
+  if(acao === 'transferir'){
+    corpo.trocas = Object.entries(TROCAS)
+      .filter(([,c]) => c)
+      .map(([pid,c]) => ({partida_id: Number(pid), conta: c}));
+    if(!corpo.trocas.length)
+      return msgLanc('erro', 'Informe a conta certa de ao menos uma partida.');
+  }
+  if(acao === 'complementar'){
+    corpo.partidas = COMPL.filter(p => p.conta && p.valor);
+    if(!corpo.partidas.length)
+      return msgLanc('erro', 'Informe as partidas da complementação.');
+  }
+  const r = await enviar('lancamento/'+acao, corpo);
+  if(r.erro) return msgLanc('erro', r.erro, r.erros);
+  await concluiLanc(acao, id, r);
+}
+
+/* ===================================================== roteamento */
+function estado(){
+  const q = location.hash.split('?')[1] || '';
+  return Object.fromEntries(new URLSearchParams(q));
+}
+function irPara(ev, rota){
+  ev.preventDefault();
+  const fd = new FormData(ev.target);
+  const p = new URLSearchParams();
+  for(const [k,v] of fd) if(v!=='') p.set(k,v);
+  location.hash = '#/'+rota+(p.toString()?'?'+p:'');
+  if(rota === estado0()) render();
+  return false;
+}
+let _rotaAtual = '';
+const estado0 = () => _rotaAtual;
+
+/* ===================================================== Empresa */
+async function vEmpresa(){
+  const d = await api('empresa');
+  EMPRESA_UF_IBGE = d.uf_ibge;
+  const e = d.empresa || {};
+  const v = c => esc(e[c] || '');
+  const novo = !e.cnpj;
+
+  tela.innerHTML = `
+  <header><h1>${novo ? 'Cadastro da empresa' : 'Empresa'}</h1>
+    <p>${novo
+      ? 'Esta é a primeira coisa a preencher. Sem ela a ECD não sai: o registro 0000 pede nome, CNPJ, UF e código do município.'
+      : 'Os dados que vão para o registro 0000 da ECD e para o 0030 da ECF.'}</p></header>
+
+  ${d.pendencias.length ? `<div class="aviso-erro"><b>Falta preencher:</b>
+    <ul>${d.pendencias.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
+
+  <section class="bloco">
+    <div class="bloco-topo"><h2>Identificação</h2></div>
+    <div class="form-corpo">
+      <div id="msg-empresa"></div>
+      <div class="linha-campos">
+        <div class="campo"><label for="e-cnpj">CNPJ</label>
+          <input id="e-cnpj" class="cod" value="${v('cnpj')}" inputmode="numeric"
+            placeholder="só os números"></div>
+        <div class="campo cresce"><label for="e-nome">Razão social</label>
+          <input id="e-nome" value="${v('nome')}"
+            placeholder="como aparece na ECD"></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo cresce"><label for="e-fantasia">Nome fantasia</label>
+          <input id="e-fantasia" value="${v('nome_fantasia')}"></div>
+        <div class="campo"><label for="e-nire">NIRE</label>
+          <input id="e-nire" class="cod" value="${v('nire')}"></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo"><label for="e-numarq">Arquivamento na Junta — número</label>
+          <input id="e-numarq" class="cod" value="${v('num_arquivamento')}">
+          <span class="ajuda">Do arquivamento dos atos constitutivos. Vai no
+            termo de abertura dos livros; não é o NIRE.</span></div>
+        <div class="campo"><label for="e-dataarq">Arquivamento — data</label>
+          <input type="date" id="e-dataarq" value="${v('data_arquivamento')}"></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo"><label for="e-natjur">Natureza jurídica</label>
+          <input id="e-natjur" class="cod" value="${v('natureza_juridica')}"
+            placeholder="ex.: 2062" inputmode="numeric">
+          <span class="ajuda">Quatro dígitos, da tabela do IBGE.</span></div>
+        <div class="campo cresce"><label for="e-natjur-d">Descrição</label>
+          <input id="e-natjur-d" value="${v('natureza_juridica_desc')}"
+            placeholder="como consta na tabela do IBGE"></div>
+        <div class="campo"><label for="e-cnae">CNAE fiscal</label>
+          <input id="e-cnae" class="cod" value="${v('cnae_fiscal')}"
+            placeholder="ex.: 3101200" inputmode="numeric"></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo"><label for="e-ie">Inscrição estadual</label>
+          <input id="e-ie" class="cod" value="${v('inscricao_estadual')}"></div>
+        <div class="campo"><label for="e-im">Inscrição municipal</label>
+          <input id="e-im" class="cod" value="${v('inscricao_municipal')}"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-topo"><h2>Endereço e contato</h2></div>
+    <div class="form-corpo">
+      <div class="linha-campos">
+        <div class="campo cresce"><label for="e-log">Logradouro</label>
+          <input id="e-log" value="${v('logradouro')}"></div>
+        <div class="campo"><label for="e-num">Número</label>
+          <input id="e-num" value="${v('numero')}"></div>
+        <div class="campo"><label for="e-compl">Complemento</label>
+          <input id="e-compl" value="${v('complemento')}"></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo cresce"><label for="e-bairro">Bairro</label>
+          <input id="e-bairro" value="${v('bairro')}"></div>
+        <div class="campo cresce"><label for="e-mun">Município</label>
+          <input id="e-mun" value="${v('municipio')}"></div>
+        <div class="campo"><label for="e-uf">UF</label>
+          <select id="e-uf" onchange="confereMunicipio()">
+            <option value=""></option>
+            ${d.ufs.map(u=>`<option${e.uf===u?' selected':''}>${u}</option>`).join('')}
+          </select></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo"><label for="e-codmun">Município no IBGE</label>
+          <input id="e-codmun" class="cod" value="${v('cod_municipio')}"
+            placeholder="ex.: 3550308" inputmode="numeric" oninput="confereMunicipio()">
+          <span class="ajuda" id="aviso-mun"></span></div>
+        <div class="campo"><label for="e-cep">CEP</label>
+          <input id="e-cep" class="cod" value="${v('cep')}" inputmode="numeric"></div>
+        <div class="campo cresce"><label for="e-email">E-mail</label>
+          <input id="e-email" value="${v('email')}"></div>
+        <div class="campo"><label for="e-fone">Telefone</label>
+          <input id="e-fone" class="cod" value="${v('telefone')}" inputmode="numeric"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-topo"><h2>Indicadores do registro 0000</h2></div>
+    <div class="form-corpo">
+      <p style="margin-top:0" class="ajuda">Indicadores que o registro 0000
+        exige: situação especial, forma de escrituração, tipo de ECD e demais
+        marcações do leiaute. Os valores sugeridos atendem a maioria das
+        empresas — confira no manual do SPED antes de alterar algum, porque
+        cada um muda o que a Receita espera encontrar no arquivo.</p>
+      <div class="linha-campos" style="flex-wrap:wrap">
+        ${d.indicadores.map(i=>`
+          <div class="campo" style="min-width:168px">
+            <label for="i-${i.campo}">${esc(i.rotulo)}</label>
+            <input id="i-${i.campo}" class="cod"
+              value="${esc(e[i.campo] ?? i.padrao)}"
+              placeholder="${esc(i.padrao)}"${i.ajuda?` title="${esc(i.ajuda)}"`:''}>
+            ${i.ajuda?`<span class="ajuda">${esc(i.ajuda)}</span>`:''}
+          </div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <div class="acoes" style="margin-bottom:24px">
+    <button class="acao" onclick="salvaEmpresa()">Salvar cadastro</button>
+  </div>
+
+  <section class="bloco">
+    <div class="bloco-topo"><h2>Exercícios sociais</h2>
+      <button class="acao" onclick="formExercicio()">Novo exercício</button></div>
+    <p class="ajuda">As datas de cada exercício vão para o registro 0000.
+      Atenção ao primeiro: o exercício de abertura começa na data de início
+      das atividades, não em 1º de janeiro, e é essa data que a ECD tem de
+      levar. O mesmo vale para o exercício de encerramento, cisão, fusão ou
+      incorporação, que termina antes de 31 de dezembro.</p>
+    ${d.exercicios.length ? `<table><thead><tr><th>Ano</th><th>De</th><th>Até</th>
+      <th>Situação</th><th>ECD transmitida</th><th></th></tr></thead><tbody>
+      ${d.exercicios.map(x=>`<tr>
+        <td class="cod">${x.ano}</td><td class="cod">${data(x.dt_ini)}</td>
+        <td class="cod">${data(x.dt_fim)}</td>
+        <td>${x.situacao==='aberto'
+          ? '<span class="selo certo">aberto</span>' : 'encerrado'}</td>
+        <td class="cod">${esc(x.transmitida||'—')}</td>
+        <td class="direita"><button class="sec"
+          onclick="formExercicio(${x.ano})">Alterar</button></td></tr>`).join('')}
+    </tbody></table>` : '<p class="vazio">Nenhum exercício cadastrado.</p>'}
+  </section>`;
+  confereMunicipio();
+}
+
+/* os dois primeiros dígitos do código do município são o código da UF */
+function confereMunicipio(){
+  const uf = $('#e-uf')?.value, cod = ($('#e-codmun')?.value||'').replace(/\D/g,'');
+  const al = $('#aviso-mun'); if(!al) return;
+  const pref = (EMPRESA_UF_IBGE||{})[uf];
+  if(!cod || !uf || !pref) return al.textContent = 'Sete dígitos, como 3550308.';
+  al.textContent = cod.startsWith(pref)
+    ? `Confere com ${uf}.`
+    : `Atenção: os municípios de ${uf} começam com ${pref}.`;
+  al.style.color = cod.startsWith(pref) ? '' : 'var(--neg)';
+}
+let EMPRESA_UF_IBGE = null;
+
+async function salvaEmpresa(){
+  const g = id => ($('#'+id)?.value||'').trim();
+  const corpo = {cnpj:g('e-cnpj'), nome:g('e-nome'), nome_fantasia:g('e-fantasia'),
+    nire:g('e-nire'), num_arquivamento:g('e-numarq'),
+    data_arquivamento:g('e-dataarq'), natureza_juridica:g('e-natjur'),
+    natureza_juridica_desc:g('e-natjur-d'), cnae_fiscal:g('e-cnae'),
+    inscricao_estadual:g('e-ie'), inscricao_municipal:g('e-im'),
+    logradouro:g('e-log'), numero:g('e-num'), complemento:g('e-compl'),
+    bairro:g('e-bairro'), municipio:g('e-mun'), cod_municipio:g('e-codmun'),
+    uf:g('e-uf'), cep:g('e-cep'), email:g('e-email'), telefone:g('e-fone')};
+  document.querySelectorAll('[id^="i-ind_"], [id^="i-cod_"], [id^="i-tip_"], [id^="i-ident_"]')
+    .forEach(el => corpo[el.id.slice(2)] = el.value.trim());
+  const r = await enviar('empresa/gravar', corpo);
+  if(r.erro) return $('#msg-empresa').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px"><b>Não foi possível gravar:</b>
+      <ul>${(r.erros||[r.erro]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  await carregaSessao(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function formExercicio(ano){
+  const d = await api('empresa');
+  const x = ano ? d.exercicios.find(e=>e.ano===ano) : null;
+  const prox = Math.max(0, ...d.exercicios.map(e=>e.ano)) + 1;
+  const a = x ? x.ano : (prox > 1 ? prox : new Date().getFullYear());
+  $('#dlg-tit').textContent = x ? `Exercício de ${x.ano}` : 'Novo exercício';
+  $('#dlg-sub').textContent = 'As datas vão para o registro 0000 da ECD.';
+  $('#dlg-corpo').innerHTML = `
+    <div class="form">
+      <div id="msg-ex"></div>
+      <div class="linha-campos">
+        <div class="campo"><label for="x-ano">Ano</label>
+          <input id="x-ano" class="cod" value="${a}" ${x?'disabled':''}></div>
+        <div class="campo"><label for="x-ini">De</label>
+          <input type="date" id="x-ini" value="${x?esc(x.dt_ini):a+'-01-01'}"></div>
+        <div class="campo"><label for="x-fim">Até</label>
+          <input type="date" id="x-fim" value="${x?esc(x.dt_fim):a+'-12-31'}"></div>
+        <div class="campo"><label for="x-sit">Situação</label>
+          <select id="x-sit">
+            <option value="aberto"${!x||x.situacao==='aberto'?' selected':''}>Aberto</option>
+            <option value="encerrado"${x&&x.situacao==='encerrado'?' selected':''}>Encerrado</option>
+          </select></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo"><label for="x-tr">ECD transmitida em</label>
+          <input type="date" id="x-tr" value="${x?esc(x.transmitida):''}"></div>
+        <div class="campo cresce"><label for="x-rec">Recibo</label>
+          <input id="x-rec" class="cod" value="${x?esc(x.recibo):''}"></div>
+      </div>
+      <div class="campo"><label for="x-obs">Observação</label>
+        <input id="x-obs" value="${x?esc(x.observacao):''}"></div>
+    </div>
+    <div class="acoes">
+      <button class="acao" onclick="salvaExercicio(${x?x.ano:'null'})">Salvar</button>
+      <div class="direita"><button class="sec" onclick="dlg.close()">Cancelar</button></div>
+    </div>`;
+  dlg.showModal();
+}
+
+async function salvaExercicio(ano){
+  const r = await enviar('exercicio/gravar', {
+    ano: ano || $('#x-ano').value, dt_ini:$('#x-ini').value,
+    dt_fim:$('#x-fim').value, situacao:$('#x-sit').value,
+    transmitida:$('#x-tr').value, recibo:$('#x-rec').value.trim(),
+    observacao:$('#x-obs').value.trim()});
+  if(r.erro) return $('#msg-ex').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px"><b>Não foi possível gravar:</b>
+      <ul>${(r.erros||[r.erro]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  dlg.close(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+/* ===================================================== Participantes */
+async function vParticipantes(){
+  const d = await api('participantes');
+  REL_TABELA = d.relacionamentos;
+  const doc = p => p.cnpj
+    ? p.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5')
+    : (p.cpf ? p.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4') : '—');
+
+  tela.innerHTML = `
+  <header><h1>Participantes</h1>
+    <p>Registros 0150 e 0180 da ECD.</p></header>
+
+  <div class="aviso-ok" style="margin-bottom:18px">
+    <b>Participante não é cliente nem fornecedor.</b> São as partes
+    relacionadas — controladora, controlada, coligada, vinculada. O manual da
+    ECD é explícito: <i>"a grande maioria dos clientes e fornecedores das
+    empresas não preenche os requisitos para ser incluída nos registros
+    0150"</i>. É assim que a Receita cruza operações entre partes ligadas.
+  </div>
+
+  ${d.pendencias.length ? `<div class="aviso-erro"><b>Pendências:</b>
+    <ul>${d.pendencias.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
+
+  <section class="bloco">
+    <div class="bloco-topo"><h2>Cadastrados</h2>
+      <button class="acao" data-exige="configurar"
+        onclick="formParticipante()">Novo participante</button></div>
+    ${d.participantes.length ? d.participantes.map(p=>`
+      <div class="ficha" style="margin-bottom:14px">
+        <div><dt><b>${esc(p.cod_part)}</b> — ${esc(p.nome)}</dt>
+          <dd class="cod">${doc(p)}</dd></div>
+        <div><dt>${p.cod_pais===d.brasil
+            ? `${esc(p.uf||'—')} · IBGE ${esc(p.cod_mun||'—')}`
+            : `Exterior · país ${esc(p.cod_pais)}`}</dt>
+          <dd>${p.usos ? `citado em ${ni.format(p.usos)} partidas`
+                       : 'sem uso na escrituração'}
+            <button class="sec" data-exige="configurar" style="margin-left:10px"
+              onclick="formParticipante('${esc(p.cod_part)}')">Alterar</button></dd></div>
+        ${p.relacoes.length ? p.relacoes.map(r=>`
+          <div><dt><span class="cod">${esc(r.cod_rel)}</span>
+            ${esc(r.descricao)}</dt>
+            <dd>${data(r.dt_ini)}${r.dt_fim?' a '+data(r.dt_fim)
+              :' <span class="selo certo">vigente</span>'}
+            <button class="sec" data-exige="configurar" style="margin-left:10px"
+              onclick="formRelacao('${esc(p.cod_part)}',${r.id})">Alterar</button></dd></div>`).join('')
+          : `<div><dt class="neg">Sem relacionamento — o registro 0180 é
+               obrigatório</dt><dd></dd></div>`}
+        <div><dt></dt><dd><button class="sec" data-exige="configurar"
+          onclick="formRelacao('${esc(p.cod_part)}')">Novo relacionamento</button></dd></div>
+      </div>`).join('')
+      : `<p class="vazio">Nenhum participante cadastrado.</p>`}
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-topo"><h2>Os onze relacionamentos</h2></div>
+    <p class="ajuda">Tabela de Códigos de Participação do Participante, do
+      manual da ECD. Só quem se enquadra num destes entra no 0150.</p>
+    <table><tbody>${d.relacionamentos.map(r=>`<tr>
+      <td class="cod">${esc(r.codigo)}</td><td>${esc(r.descricao)}</td>
+      <td>${r.exterior?'<span class="selo">exterior</span>':''}</td>
+      </tr>`).join('')}</tbody></table>
+  </section>`;
+}
+let REL_TABELA = [];
+
+async function formParticipante(cod){
+  const d = await api('participantes');
+  REL_TABELA = d.relacionamentos;
+  const p = cod ? d.participantes.find(x=>x.cod_part===cod) : null;
+  const v = c => p ? esc(p[c]||'') : '';
+  $('#dlg-tit').textContent = p ? `Participante ${p.cod_part}` : 'Novo participante';
+  $('#dlg-sub').textContent = 'Registro 0150 da ECD.';
+  $('#dlg-corpo').innerHTML = `
+    <div class="form">
+      <div id="msg-part"></div>
+      <div class="linha-campos">
+        <div class="campo"><label for="pa-cod">Código</label>
+          <input id="pa-cod" class="cod" value="${v('cod_part')}"
+            placeholder="ex.: FORN001" ${p&&p.usos?'disabled':''}>
+          ${p&&p.usos?'<span class="ajuda">Citado em partidas; não muda.</span>'
+            :'<span class="ajuda">Criado por você, para citar na partida.</span>'}</div>
+        <div class="campo cresce"><label for="pa-nome">Nome</label>
+          <input id="pa-nome" value="${v('nome')}"></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo"><label for="pa-pais">País</label>
+          <input id="pa-pais" class="cod" value="${p?esc(p.cod_pais):d.brasil}"
+            oninput="refrescaPais()">
+          <span class="ajuda" id="pa-aviso-pais"></span></div>
+        <div class="campo"><label for="pa-cnpj">CNPJ</label>
+          <input id="pa-cnpj" class="cod" value="${v('cnpj')}" inputmode="numeric"></div>
+        <div class="campo"><label for="pa-cpf">CPF</label>
+          <input id="pa-cpf" class="cod" value="${v('cpf')}" inputmode="numeric">
+          <span class="ajuda">Um ou outro, nunca os dois.</span></div>
+        <div class="campo"><label for="pa-nit">NIT / PIS / Pasep</label>
+          <input id="pa-nit" class="cod" value="${v('nit')}" inputmode="numeric"></div>
+      </div>
+      <div class="linha-campos" id="pa-brasil">
+        <div class="campo"><label for="pa-uf">UF</label>
+          <select id="pa-uf"><option value=""></option>
+            ${d.ufs.map(u=>`<option${p&&p.uf===u?' selected':''}>${u}</option>`).join('')}
+          </select></div>
+        <div class="campo"><label for="pa-mun">Município no IBGE</label>
+          <input id="pa-mun" class="cod" value="${v('cod_mun')}" inputmode="numeric"></div>
+        <div class="campo"><label for="pa-ie">Inscrição estadual</label>
+          <input id="pa-ie" class="cod" value="${v('ie')}"></div>
+        <div class="campo"><label for="pa-iest">IE do substituto</label>
+          <input id="pa-iest" class="cod" value="${v('ie_st')}"></div>
+        <div class="campo"><label for="pa-im">Inscrição municipal</label>
+          <input id="pa-im" class="cod" value="${v('im')}"></div>
+        <div class="campo"><label for="pa-suf">Suframa</label>
+          <input id="pa-suf" class="cod" value="${v('suframa')}"></div>
+      </div>
+    </div>
+    <div class="acoes">
+      <button class="acao" onclick="salvaParticipante(${cod?`'${esc(cod)}'`:'null'})">Salvar</button>
+      <div class="direita">
+        ${p&&!p.usos?`<button class="sec" onclick="apagaParticipante('${esc(cod)}')">Excluir</button>`:''}
+        <button class="sec" onclick="dlg.close()">Cancelar</button>
+      </div></div>`;
+  refrescaPais();
+  dlg.showModal();
+}
+
+/* UF e município só existem para participante no Brasil — regra do manual */
+function refrescaPais(){
+  const br = ($('#pa-pais')?.value||'').replace(/\D/g,'').padStart(5,'0') === '01058';
+  const bloco = $('#pa-brasil');
+  if(bloco) bloco.style.display = br ? '' : 'none';
+  const a = $('#pa-aviso-pais');
+  if(a) a.textContent = br ? 'Brasil' : 'Exterior — UF e município não se preenchem.';
+}
+
+async function salvaParticipante(cod){
+  const g = id => ($('#'+id)?.value||'').trim();
+  const br = g('pa-pais').replace(/\D/g,'').padStart(5,'0') === '01058';
+  const corpo = {cod_part:$('#pa-cod').disabled?cod:g('pa-cod'), nome:g('pa-nome'),
+    cod_pais:g('pa-pais'), cnpj:g('pa-cnpj'), cpf:g('pa-cpf'), nit:g('pa-nit'),
+    uf:br?g('pa-uf'):'', cod_mun:br?g('pa-mun'):'', ie:br?g('pa-ie'):'',
+    ie_st:br?g('pa-iest'):'', im:br?g('pa-im'):'', suframa:br?g('pa-suf'):'',
+    cod_part_atual:cod||undefined};
+  const r = await enviar('participante/gravar', corpo);
+  if(r.erro) return $('#msg-part').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px"><b>Não foi possível gravar:</b>
+      <ul>${(r.erros||[r.erro]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  dlg.close(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function apagaParticipante(cod){
+  if(!confirm(`Excluir o participante ${cod}?`)) return;
+  const r = await enviar('participante/excluir', {cod_part:cod});
+  if(r.erro) return $('#msg-part').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px">${esc(r.erro)}</div>`;
+  dlg.close(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function formRelacao(cod, id){
+  const d = await api('participantes');
+  const p = d.participantes.find(x=>x.cod_part===cod) || {relacoes:[]};
+  const r = id ? p.relacoes.find(x=>x.id===id) : null;
+  $('#dlg-tit').textContent = r ? 'Alterar relacionamento' : 'Novo relacionamento';
+  $('#dlg-sub').textContent = `${cod} — ${p.nome||''}. Registro 0180 da ECD.`;
+  $('#dlg-corpo').innerHTML = `
+    <div class="form">
+      <div id="msg-rel"></div>
+      <div class="campo"><label for="re-cod">Relacionamento</label>
+        <select id="re-cod">${d.relacionamentos.map(x=>
+          `<option value="${x.codigo}"${r&&r.cod_rel===x.codigo?' selected':''}
+            >${esc(x.codigo)} — ${esc(x.descricao)}</option>`).join('')}
+        </select></div>
+      <div class="linha-campos">
+        <div class="campo"><label for="re-ini">Desde</label>
+          <input type="date" id="re-ini" value="${r?esc(r.dt_ini):''}"></div>
+        <div class="campo"><label for="re-fim">Até</label>
+          <input type="date" id="re-fim" value="${r?esc(r.dt_fim):''}">
+          <span class="ajuda">Em branco se continua.</span></div>
+      </div>
+      <p class="ajuda">A partida só pode citar o participante em data coberta
+        por um relacionamento — é o que o PVA confere no I250.</p>
+    </div>
+    <div class="acoes">
+      <button class="acao" onclick="salvaRelacao('${esc(cod)}',${id||'null'})">Salvar</button>
+      <div class="direita">
+        ${r?`<button class="sec" onclick="apagaRelacao(${id})">Excluir</button>`:''}
+        <button class="sec" onclick="dlg.close()">Cancelar</button>
+      </div></div>`;
+  dlg.showModal();
+}
+
+async function salvaRelacao(cod, id){
+  const r = await enviar('relacao/gravar', {cod_part:cod, id:id||undefined,
+    cod_rel:$('#re-cod').value, dt_ini:$('#re-ini').value,
+    dt_fim:$('#re-fim').value});
+  if(r.erro) return $('#msg-rel').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px"><b>Não foi possível gravar:</b>
+      <ul>${(r.erros||[r.erro]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  dlg.close(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function apagaRelacao(id){
+  const r = await enviar('relacao/excluir', {id});
+  if(r.erro) return $('#msg-rel').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px">${esc(r.erro)}</div>`;
+  dlg.close(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+/* ===================================================== Acesso e assinatura */
+async function vAcesso(){
+  const [us, sg, au] = await Promise.all([
+    api('usuarios'), api('signatarios'), api('auditoria', {limite:60})]);
+  const papel = p => (PAPEIS[p]||{}).nome || p;
+  const cor = c => c.intacta===false ? 'alerta' : 'certo';
+
+  tela.innerHTML = `
+  <header><h1>Acesso e assinatura</h1>
+    <p>Quem entra no sistema, quem assina a escrituração e o que já foi feito.</p></header>
+
+  <section class="bloco">
+    <div class="bloco-topo"><h2>Usuários</h2>
+      ${MODO === 'escritorio' ? '' :
+        '<button class="acao" onclick="formUsuario()">Novo usuário</button>'}</div>
+    ${MODO === 'escritorio' ? `
+      <p class="ajuda">Neste sistema os usuários são do escritório, não desta
+        empresa: um mesmo login atende as empresas a que foi vinculado, e é o
+        vínculo que decide o que cada um alcança. O cadastro fica em
+        <a href="#/escritorio">Escritório</a>, aba <b>Usuários</b>.</p>` : `
+    <table><thead><tr><th>Usuário</th><th>Nome</th><th>Papel</th>
+      <th>Último acesso</th><th></th></tr></thead><tbody>
+      ${us.usuarios.map(u=>`<tr${u.ativo?'':' class="inativa"'}>
+        <td class="cod">${esc(u.login)}</td><td>${esc(u.nome)}</td>
+        <td>${esc(papel(u.papel))}${u.ativo?'':' <span class="selo">inativo</span>'}</td>
+        <td class="cod">${esc(u.ultimo_acesso||'—')}</td>
+        <td class="direita"><button class="sec"
+          onclick="formUsuario('${esc(u.login)}')">Alterar</button></td></tr>`).join('')}
+    </tbody></table>`}
+    <div class="ajuda" style="margin-top:12px">
+      ${Object.entries(PAPEIS).map(([k,v])=>
+        `<div style="margin-bottom:5px"><b>${esc(v.nome)}</b> — ${esc(v.descricao)}</div>`).join('')}
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-topo"><h2>Signatários da escrituração</h2>
+      <button class="acao" onclick="formSignatario()">Novo signatário</button></div>
+    <p class="ajuda">Vão para o registro J930 da ECD. Quem assina o livro não é
+      necessariamente quem opera o sistema.</p>
+    ${sg.pendencias.length?`<div class="aviso-erro"><b>Pendências para assinar a ECD:</b>
+      <ul>${sg.pendencias.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`
+      :`<div class="aviso-ok">Os signatários estão completos.</div>`}
+    ${sg.signatarios.length?`<table><thead><tr><th>Nome</th><th>Qualificação</th>
+      <th>Documento</th><th>CRC</th><th></th><th></th></tr></thead><tbody>
+      ${sg.signatarios.map(s=>`<tr${s.ativo?'':' class="inativa"'}>
+        <td>${esc(s.nome)}</td>
+        <td><span class="cod">${esc(s.cod_assin)}</span> ${esc(s.qualificacao||'')}</td>
+        <td class="cod">${esc(s.documento)}</td>
+        <td class="cod">${esc(s.crc?s.crc_uf+' '+s.crc:'—')}</td>
+        <td>${s.resp_legal?'<span class="selo certo">responsável legal</span>':''}</td>
+        <td class="direita"><button class="sec"
+          onclick="formSignatario(${s.id})">Alterar</button></td></tr>`).join('')}
+    </tbody></table>`:''}
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-topo"><h2>Trilha de auditoria</h2></div>
+    <div class="ficha" style="margin-bottom:14px">
+      <div><dt>Linhas registradas</dt><dd class="cod">${ni.format(au.resumo.linhas)}</dd></div>
+      <div><dt>Gatilhos que impedem alterar e excluir</dt>
+        <dd><span class="selo ${au.resumo.imutavel?'certo':'alerta'}">${
+          au.resumo.imutavel?'instalados':'ausentes'}</span></dd></div>
+      <div><dt>Corrente de verificação</dt><dd><span class="selo ${cor(au.corrente)}">${
+        au.corrente.intacta===null?'não preparada'
+        : au.corrente.intacta ? 'intacta'
+        : 'quebrada na linha '+au.corrente.quebra}</span></dd></div>
+    </div>
+    ${au.corrente.intacta===false?`<div class="aviso-erro">
+      <b>A trilha foi alterada por fora do sistema.</b> ${esc(au.corrente.motivo)}</div>`:''}
+    ${au.itens.length?`<table><thead><tr><th>Quando</th><th>Usuário</th>
+      <th>Operação</th><th>Objeto</th><th>Referência</th><th>Detalhe</th>
+      </tr></thead><tbody>
+      ${au.itens.map(i=>`<tr><td class="cod">${esc(i.quando)}</td>
+        <td>${esc(i.usuario)}</td><td>${esc(i.operacao)}</td>
+        <td>${esc(i.entidade)}</td><td class="cod">${esc(i.referencia)}</td>
+        <td>${esc(i.detalhe||'')}</td></tr>`).join('')}
+    </tbody></table>`:`<p class="vazio">Nada registrado ainda.</p>`}
+    <p class="ajuda" style="margin-top:12px">Os gatilhos impedem que qualquer
+      caminho do programa altere ou apague uma linha. A corrente de hash detecta
+      alteração feita por fora, direto no arquivo da base — não a impede: quem
+      tem o arquivo pode remover os gatilhos e recalcular a corrente. Para prova
+      pericial, a trilha teria de ficar fora do alcance de quem a escreve.</p>
+  </section>`;
+}
+
+async function formUsuario(login){
+  const d = await api('usuarios');
+  const u = login ? d.usuarios.find(x=>x.login===login) : null;
+  $('#dlg-tit').textContent = u ? 'Alterar usuário' : 'Novo usuário';
+  $('#dlg-sub').textContent = u ? u.login : 'O papel define o que a pessoa pode fazer.';
+  $('#dlg-corpo').innerHTML = `
+    <div class="form">
+      <div id="msg-usuario"></div>
+      <div class="linha-campos">
+        <div class="campo"><label for="u-login">Nome de usuário</label>
+          <input id="u-login" class="cod" value="${u?esc(u.login):''}"
+            placeholder="minúsculas, sem espaço"></div>
+        <div class="campo"><label for="u-papel">Papel</label>
+          <select id="u-papel">${Object.entries(PAPEIS).map(([k,v])=>
+            `<option value="${k}"${u&&u.papel===k?' selected':''}>${esc(v.nome)}</option>`).join('')}
+          </select></div>
+        <div class="campo"><label for="u-ativo">Situação</label>
+          <select id="u-ativo">
+            <option value="1"${!u||u.ativo?' selected':''}>Ativo</option>
+            <option value="0"${u&&!u.ativo?' selected':''}>Inativo</option>
+          </select></div>
+      </div>
+      <div class="campo"><label for="u-nome">Nome completo</label>
+        <input id="u-nome" value="${u?esc(u.nome):''}"></div>
+      <div class="linha-campos">
+        <div class="campo"><label for="u-cpf">CPF</label>
+          <input id="u-cpf" class="cod" value="${u?esc(u.cpf):''}" inputmode="numeric"></div>
+        <div class="campo"><label for="u-crc">CRC</label>
+          <input id="u-crc" class="cod" value="${u?esc(u.crc):''}"></div>
+        <div class="campo cresce"><label for="u-email">E-mail</label>
+          <input id="u-email" value="${u?esc(u.email):''}"></div>
+      </div>
+      <div class="campo"><label for="u-senha">Senha</label>
+        <input id="u-senha" type="password" autocomplete="new-password"
+          placeholder="${u?'deixe em branco para manter a atual':'mínimo 10 caracteres'}">
+        <span class="ajuda">Trocar a senha encerra as sessões abertas desse usuário.</span></div>
+      <div class="ajuda" id="u-descricao"></div>
+    </div>
+    <div class="acoes">
+      <button class="acao" onclick="salvaUsuario(${login?`'${esc(login)}'`:'null'})">Salvar</button>
+      <div class="direita">
+        ${u&&u.ativo?`<button class="sec" onclick="inativaUsuario('${esc(login)}')">Inativar</button>`:''}
+        <button class="sec" onclick="dlg.close()">Cancelar</button>
+      </div></div>`;
+  const descreve = () => {
+    const p = PAPEIS[$('#u-papel').value] || {};
+    $('#u-descricao').innerHTML = `<b>${esc(p.nome||'')}</b> — ${esc(p.descricao||'')}
+      <div style="margin-top:6px">Permite: ${(p.permite||[]).map(o=>
+        `<span class="selo">${esc(OPERACOES[o]||o)}</span>`).join(' ')}</div>`;
+  };
+  $('#u-papel').onchange = descreve; descreve();
+  dlg.showModal();
+}
+
+async function salvaUsuario(loginAtual){
+  const corpo = {login:$('#u-login').value.trim(), nome:$('#u-nome').value.trim(),
+    papel:$('#u-papel').value, cpf:$('#u-cpf').value.trim(),
+    crc:$('#u-crc').value.trim(), email:$('#u-email').value.trim(),
+    ativo:$('#u-ativo').value==='1', login_atual:loginAtual||undefined};
+  const s = $('#u-senha').value;
+  if(s) corpo.senha = s;
+  const r = await enviar('usuario/gravar', corpo);
+  if(r.erro) return $('#msg-usuario').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px"><b>Não foi possível gravar:</b>
+      <ul>${(r.erros||[r.erro]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  dlg.close(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function inativaUsuario(login){
+  if(!confirm(`Inativar o usuário ${login}?\n\nEle deixa de entrar no sistema, mas `
+    + `continua nomeado na trilha de auditoria.`)) return;
+  const r = await enviar('usuario/excluir', {login});
+  if(r.erro) return $('#msg-usuario').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px">${esc(r.erro)}</div>`;
+  dlg.close(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function formSignatario(id){
+  const d = await api('signatarios');
+  const s = id ? d.signatarios.find(x=>x.id===id) : null;
+  $('#dlg-tit').textContent = s ? 'Alterar signatário' : 'Novo signatário';
+  $('#dlg-sub').textContent = 'Registro J930 da ECD.';
+  $('#dlg-corpo').innerHTML = `
+    <div class="form">
+      <div id="msg-sig"></div>
+      <div class="campo"><label for="s-nome">Nome</label>
+        <input id="s-nome" value="${s?esc(s.nome):''}"></div>
+      <div class="linha-campos">
+        <div class="campo cresce"><label for="s-cod">Qualificação</label>
+          <select id="s-cod">${d.qualificacoes.map(q=>
+            `<option value="${q.codigo}"${s&&s.cod_assin===q.codigo?' selected':''}>${
+              esc(q.codigo)} — ${esc(q.descricao)}${q.conferido?'':' (a conferir)'}</option>`).join('')}
+          </select>
+          <span class="ajuda" id="s-aviso"></span></div>
+        <div class="campo"><label for="s-doc">CPF ou CNPJ</label>
+          <input id="s-doc" class="cod" value="${s?esc(s.documento):''}" inputmode="numeric"></div>
+      </div>
+      <div class="campo"><label for="s-qual">Cargo, em texto</label>
+        <input id="s-qual" value="${s?esc(s.qualificacao):''}"
+          placeholder="como deve aparecer no J930"></div>
+      <div class="linha-campos">
+        <div class="campo"><label for="s-crc">Número do CRC</label>
+          <input id="s-crc" class="cod" value="${s?esc(s.crc):''}"></div>
+        <div class="campo"><label for="s-uf">UF do CRC</label>
+          <select id="s-uf"><option value=""></option>${d.ufs.map(x=>
+            `<option${s&&s.crc_uf===x?' selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="campo"><label for="s-seq">Sequencial do CRC</label>
+          <input id="s-seq" class="cod" value="${s?esc(s.crc_seq):''}"></div>
+        <div class="campo"><label for="s-data">Data do CRC</label>
+          <input id="s-data" type="date" value="${s?esc(s.crc_data):''}"></div>
+      </div>
+      <div class="linha-campos">
+        <div class="campo cresce"><label for="s-email">E-mail</label>
+          <input id="s-email" value="${s?esc(s.email):''}"></div>
+        <div class="campo"><label for="s-fone">Telefone</label>
+          <input id="s-fone" class="cod" value="${s?esc(s.fone):''}"></div>
+        <div class="campo"><label for="s-resp">Responsável legal</label>
+          <select id="s-resp">
+            <option value="0"${s&&s.resp_legal?'':' selected'}>Não</option>
+            <option value="1"${s&&s.resp_legal?' selected':''}>Sim</option>
+          </select></div>
+        <div class="campo"><label for="s-ativo">Situação</label>
+          <select id="s-ativo">
+            <option value="1"${!s||s.ativo?' selected':''}>Ativo</option>
+            <option value="0"${s&&!s.ativo?' selected':''}>Inativo</option>
+          </select></div>
+      </div>
+    </div>
+    <div class="acoes">
+      <button class="acao" onclick="salvaSignatario(${id||'null'})">Salvar</button>
+      <div class="direita">
+        ${s?`<button class="sec" onclick="apagaSignatario(${id})">Excluir</button>`:''}
+        <button class="sec" onclick="dlg.close()">Cancelar</button>
+      </div></div>`;
+  const avisa = () => {
+    const q = d.qualificacoes.find(x=>x.codigo===$('#s-cod').value) || {};
+    $('#s-aviso').innerHTML = q.conferido
+      ? 'Código confirmado pelas ECDs já aceitas da empresa.'
+      : 'Este código veio de fonte secundária. Confira no manual da ECD, '
+        + 'em sped.rfb.gov.br, antes de transmitir.';
+  };
+  $('#s-cod').onchange = avisa; avisa();
+  dlg.showModal();
+}
+
+async function salvaSignatario(id){
+  const corpo = {id:id||undefined, nome:$('#s-nome').value.trim(),
+    documento:$('#s-doc').value.trim(), qualificacao:$('#s-qual').value.trim(),
+    cod_assin:$('#s-cod').value, crc:$('#s-crc').value.trim(),
+    crc_uf:$('#s-uf').value, crc_seq:$('#s-seq').value.trim(),
+    crc_data:$('#s-data').value, email:$('#s-email').value.trim(),
+    fone:$('#s-fone').value.trim(), resp_legal:$('#s-resp').value==='1',
+    ativo:$('#s-ativo').value==='1'};
+  const r = await enviar('signatario/gravar', corpo);
+  if(r.erro) return $('#msg-sig').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px"><b>Não foi possível gravar:</b>
+      <ul>${(r.erros||[r.erro]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  dlg.close(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+
+async function apagaSignatario(id){
+  if(!confirm('Excluir este signatário?')) return;
+  const r = await enviar('signatario/excluir', {id});
+  if(r.erro) return $('#msg-sig').innerHTML =
+    `<div class="aviso-erro" style="margin:0 0 14px">${esc(r.erro)}</div>`;
+  dlg.close(); render();
+  setTimeout(()=>mostra('ok', r.mensagem), 120);
+}
+function baixar(tipo, par){
+  location.href = '/api/exportar?' + new URLSearchParams({tipo, ...par});
+}
+
+
+/* ===================================================== Escritório */
+async function vEscritorio(){
+  carregando();
+  const p = estado();
+  const aba = p.aba || 'empresas';
+  const [emp, usu] = await Promise.all([
+    api('escritorio/empresas'), api('escritorio/usuarios')]);
+  const abas = {empresas:'Empresas', usuarios:'Usuários e acessos',
+                acessos:'Quem abriu o quê'};
+  tela.innerHTML = `
+    <div class="titulo"><h1>Escritório</h1>
+      <span class="per">${(ESCR&&(ESCR.escritorio||{}).nome)||''}</span></div>
+    <p class="sub">A contabilidade de cada empresa fica num arquivo próprio,
+      e nenhuma consulta alcança dois arquivos. Quem alcança o quê é o que se
+      define aqui.</p>
+    <div class="painel">
+      <div class="barra">
+        ${Object.entries(abas).map(([k,v])=>`
+          <button class="${k===aba?'acao':'sec'}"
+            onclick="location.hash='#/escritorio?aba=${k}'">${v}</button>`).join('')}
+      </div>
+      <div id="mensagem"></div>
+      <div id="corpo-escr"></div>
+    </div>`;
+  if(aba === 'empresas') pintaEmpresas(emp);
+  else if(aba === 'usuarios') pintaUsuarios(usu, emp);
+  else await pintaAcessos();
+}
+
+function pintaEmpresas(d){
+  const es = d.empresas || [];
+  $('#corpo-escr').innerHTML = `
+    <div style="padding:13px 15px;border-bottom:1px solid var(--linha)">
+      <button class="acao" onclick="editaEmpresaEscr()">Nova empresa</button>
+      <span class="fraco" style="margin-left:12px;font-size:12.5px">
+        As bases ficam em <span class="cod">${esc(d.pasta||'empresas')}/</span></span>
+    </div>
+    ${es.length ? `<div class="rolagem"><table>
+      <thead><tr><th style="width:44px" class="num">Nº</th><th>Apelido</th>
+        <th>Razão social</th><th style="width:150px">CNPJ</th>
+        <th style="width:170px">Arquivo</th>
+        <th class="num" style="width:90px">Usuários</th>
+        <th style="width:40px"></th></tr></thead><tbody>
+      ${es.map(e=>`<tr${e.ativa?'':' style="opacity:.55"'}>
+        <td class="num">${e.id}</td>
+        <td><b>${esc(e.apelido)}</b>${e.ativa?'':' <span class="fraco">(inativa)</span>'}</td>
+        <td>${esc(e.nome||'')}</td>
+        <td class="cod">${esc(e.cnpj||'')}</td>
+        <td class="cod">${esc(e.arquivo)}</td>
+        <td class="num">${e.usuarios}</td>
+        <td><button class="sec" style="padding:2px 8px"
+            onclick='editaEmpresaEscr(${JSON.stringify(e)})'>editar</button></td>
+      </tr>`).join('')}
+    </tbody></table></div>`
+    : `<p class="vazio">Nenhuma empresa cadastrada.<br>
+       A primeira empresa é também a primeira base de contabilidade.</p>`}`;
+}
+
+function editaEmpresaEscr(e){
+  e = e || {};
+  dlg.querySelector('#dlg-tit').textContent = e.id ? 'Editar empresa'
+                                                   : 'Nova empresa';
+  dlg.querySelector('#dlg-sub').textContent = e.id ? ''
+    : 'O arquivo da contabilidade é criado junto, já com o plano referencial '
+      + 'da Receita carregado.';
+  $('#dlg-corpo').innerHTML = `
+    <div id="dlg-msg"></div>
+    <div class="campo"><label for="x-apelido">Apelido
+      <span class="ajuda">como aparece no seletor</span></label>
+      <input id="x-apelido" value="${esc(e.apelido||'')}"></div>
+    <div class="campo"><label for="x-nome">Razão social</label>
+      <input id="x-nome" value="${esc(e.nome||'')}"></div>
+    <div class="campo"><label for="x-cnpj">CNPJ <span class="ajuda">opcional aqui; obrigatório no cadastro da empresa</span></label>
+      <input id="x-cnpj" inputmode="numeric" value="${esc(e.cnpj||'')}"></div>
+    <div class="campo"><label for="x-arquivo">Arquivo
+      <span class="ajuda">dentro da pasta das empresas</span></label>
+      <input id="x-arquivo" class="cod" value="${esc(e.arquivo||'')}"
+        placeholder="padaria-aurora.db"></div>
+    ${e.id?`<div class="campo"><label for="x-ativa">Situação</label>
+      <select id="x-ativa"><option value="1"${e.ativa?' selected':''}>Ativa</option>
+      <option value="0"${e.ativa?'':' selected'}>Inativa</option></select></div>`:''}
+    <button class="acao" onclick="salvaEmpresaEscr(${e.id||0})">Salvar</button>`;
+  dlg.showModal();
+  if(!e.id) setTimeout(()=>{
+    const a = $('#x-apelido');
+    a.oninput = ()=>{ const f = $('#x-arquivo');
+      if(!f.dataset.tocado) f.value = a.value.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+        .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)
+        + (a.value?'.db':''); };
+    $('#x-arquivo').oninput = ev => ev.target.dataset.tocado = '1';
+    a.focus();
+  }, 60);
+}
+
+async function salvaEmpresaEscr(id){
+  const d = {apelido:$('#x-apelido').value.trim(),
+             nome:$('#x-nome').value.trim(),
+             cnpj:$('#x-cnpj').value.trim(),
+             arquivo:$('#x-arquivo').value.trim()};
+  if(id){ d.id = id; d.ativa = $('#x-ativa').value === '1'; }
+  const r = await enviar('escritorio/empresa', d);
+  if(r.erro){
+    $('#dlg-msg').innerHTML = `<div class="aviso-erro" style="margin:0 0 12px">
+      <b>${esc(r.erro)}</b>${(r.erros||[]).length
+        ?`<ul>${r.erros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`;
+    return;
+  }
+  dlg.close(); await carregaEscritorio(); render();
+  mostra('ok', r.mensagem);
+}
+
+function pintaUsuarios(d, emp){
+  const us = d.usuarios || [], es = (emp.empresas||[]).filter(e=>e.ativa);
+  $('#corpo-escr').innerHTML = `
+    <div style="padding:13px 15px;border-bottom:1px solid var(--linha)">
+      <button class="acao" onclick="editaUsuarioEscr()">Novo usuário</button>
+    </div>
+    ${us.length ? `<div class="rolagem"><table>
+      <thead><tr><th style="width:140px">Usuário</th><th>Nome</th>
+        <th style="width:140px">Papel no escritório</th>
+        <th>Empresas que alcança</th></tr></thead><tbody>
+      ${us.map(u=>`<tr${u.ativo?'':' style="opacity:.55"'}>
+        <td class="cod">${esc(u.login)}</td>
+        <td>${esc(u.nome)}${u.ativo?'':' <span class="fraco">(inativo)</span>'}</td>
+        <td>${esc((d.papeis||{})[u.papel]||u.papel)}</td>
+        <td>${u.papel==='administrador'
+          ? '<span class="fraco">todas, por ser administrador</span>'
+          : (u.empresas||[]).map(e=>`<span class="selo">${esc(e.apelido)}
+              <a href="#" onclick="return desvincular('${esc(u.login)}',${e.id})"
+                 title="tirar o acesso" style="margin-left:5px">&times;</a>
+             </span>`).join(' ') || '<span class="fraco">nenhuma</span>'}
+          ${u.papel==='administrador'||!es.length?'':`
+          <select style="margin-left:6px;font-size:12px"
+            onchange="vincular('${esc(u.login)}', this.value, this)">
+            <option value="">+ dar acesso a…</option>
+            ${es.filter(e=>!(u.empresas||[]).some(x=>x.id===e.id))
+                .map(e=>`<option value="${e.id}">${esc(e.apelido)}</option>`).join('')}
+          </select>`}
+        </td></tr>`).join('')}
+    </tbody></table></div>`
+    : '<p class="vazio">Nenhum usuário.</p>'}`;
+}
+
+function editaUsuarioEscr(){
+  dlg.querySelector('#dlg-tit').textContent = 'Novo usuário';
+  dlg.querySelector('#dlg-sub').textContent =
+    'O papel aqui é o papel NO ESCRITÓRIO. O que ele pode fazer em cada '
+    + 'empresa vem do vínculo com aquela empresa.';
+  $('#dlg-corpo').innerHTML = `
+    <div id="dlg-msg"></div>
+    <div class="campo"><label for="u-login">Nome de usuário</label>
+      <input id="u-login" autocomplete="off"></div>
+    <div class="campo"><label for="u-nome">Nome completo</label>
+      <input id="u-nome"></div>
+    <div class="campo"><label for="u-papel">Papel no escritório</label>
+      <select id="u-papel">
+        ${Object.entries(PAPEIS).map(([k,v])=>
+          `<option value="${k}"${k==='contador'?' selected':''}>${esc(v.nome)}</option>`).join('')}
+      </select></div>
+    <div class="campo"><label for="u-senha">Senha</label>
+      <input id="u-senha" type="password" autocomplete="new-password"></div>
+    <button class="acao" onclick="salvaUsuarioEscr()">Criar</button>`;
+  dlg.showModal();
+  setTimeout(()=>$('#u-login').focus(), 60);
+}
+
+async function salvaUsuarioEscr(){
+  const r = await enviar('escritorio/usuario', {
+    login:$('#u-login').value.trim(), nome:$('#u-nome').value.trim(),
+    papel:$('#u-papel').value, senha:$('#u-senha').value});
+  if(r.erro){
+    $('#dlg-msg').innerHTML = `<div class="aviso-erro" style="margin:0 0 12px">
+      <b>${esc(r.erro)}</b>${(r.erros||[]).length
+        ?`<ul>${r.erros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`;
+    return;
+  }
+  dlg.close(); render(); mostra('ok', r.mensagem);
+}
+
+async function vincular(login, id, sel){
+  if(!id) return;
+  if(sel) sel.disabled = true;
+  const r = await enviar('escritorio/vincular',
+                         {login, empresa_id:+id, papel:'contador'});
+  if(r.erro) mostra('erro', r.erro); else mostra('ok', r.mensagem);
+  await carregaEscritorio(); render();
+}
+
+async function desvincular(login, id){
+  const r = await enviar('escritorio/desvincular', {login, empresa_id:id});
+  if(r.erro) mostra('erro', r.erro); else mostra('ok', r.mensagem);
+  await carregaEscritorio(); render();
+  return false;
+}
+
+async function pintaAcessos(){
+  const d = await api('escritorio/acessos', {limite:200});
+  const a = d.acessos || [];
+  $('#corpo-escr').innerHTML = a.length ? `<div class="rolagem"><table>
+    <thead><tr><th style="width:150px">Quando</th><th style="width:130px">Usuário</th>
+      <th>Empresa</th><th style="width:110px">Origem</th>
+      <th>O que houve</th></tr></thead><tbody>
+    ${a.map(x=>`<tr${x.permitido?'':' style="background:var(--realce)"'}>
+      <td class="cod">${esc(x.quando)}</td>
+      <td>${esc(x.nome||x.login)}</td>
+      <td>${esc(x.apelido||'—')}</td>
+      <td class="cod">${esc(x.origem||'')}</td>
+      <td>${x.permitido?'':'<b style="color:var(--neg)">recusado</b> — '}${esc(x.detalhe||'')}</td>
+    </tr>`).join('')}</tbody></table></div>`
+    : '<p class="vazio">Nenhum acesso registrado ainda.</p>';
+}
+
+const ROTAS = {painel:vPainel, plano:vPlano, razao:vRazao, balancete:vBalancete,
+               diario:vDiario, escriturar:vEscriturar, modelos:vModelos,
+               rotinas:vRotinas, demonstracoes:vDemonstracoes, busca:vBusca,
+               empresa:vEmpresa, participantes:vParticipantes,
+               acesso:vAcesso, escritorio:vEscritorio};
+
+async function render(){
+  if(!EU) return;
+  const rota = (location.hash.replace(/^#\//,'').split('?')[0]) || 'painel';
+  _rotaAtual = rota;
+  document.querySelectorAll('nav a.item').forEach(a=>{
+    const r = a.getAttribute('href').replace('#/','');
+    if(r===rota) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  try { await (ROTAS[rota]||vPainel)(); }
+  catch(e){ tela.innerHTML = `<p class="vazio">Não foi possível carregar a tela.<br>
+    <span class="cod">${esc(e.message)}</span></p>`; }
+  aplicaPermissoes();
+}
+
+/* Esconde da tela o que o papel não permite. A recusa de verdade acontece no
+   servidor; isto evita oferecer o que vai ser negado. */
+function aplicaPermissoes(){
+  document.querySelectorAll('[data-exige]').forEach(el=>{
+    el.hidden = !podeFazer(el.dataset.exige);
+  });
+}
+addEventListener('hashchange', render);
+
+async function abrir(){
+  // o modo vem do servidor, nao de um palpite da tela
+  await carregaEscritorio();
+  if(ESCR && ESCR.modo === 'indefinido') return telaEscolheModo();
+  if(MODO === 'escritorio') return abrirEscritorio();
+  const s = await carregaSessao();
+  if(!s.instalado) return telaPrimeiroAcesso();
+  if(!EU) return telaEntrar();
+  await recarregaConfig();
+  if(!levaAoCadastro()) render();
+}
+abrir();
+</script>
+</body>
+</html>

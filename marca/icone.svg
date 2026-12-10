@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Fiel Contábil">
+<!--
+  O icone nao e a marca reduzida: e outro desenho, para outro tamanho.
+
+  Aqui nao ha contorno nenhum, so formas cheias. Contorno e a primeira coisa
+  que morre quando o desenho encolhe -- a 16px uma linha de 2px vira metade de
+  um pixel e empasta tudo o que estiver perto. Silhueta aguenta.
+
+  Sobraram cinco marcas: a orelha em pe, a orelha caida, a fita verde da
+  viseira, o focinho claro e o nariz. A assimetria das orelhas e o que faz
+  reconhecer o caramelo mesmo quando ele tem 16 pixels de altura -- e e a
+  mesma assimetria que se ve na rua.
+-->
+<defs>
+  <clipPath id="cabeca">
+    <path d="M32 12 C45 12 54 22 54 34 C54 46 45 55 32 55 C19 55 10 46 10 34 C10 22 19 12 32 12 Z"/>
+  </clipPath>
+</defs>
+
+<rect width="64" height="64" rx="14" fill="#16233A"/>
+
+<!-- orelha em pe, a esquerda -->
+<path d="M21 21 C17 14 14 8 12 3 C21 7 28 14 32 21 Z" fill="#A4621F"/>
+<path d="M21 19 C18 14 16 10 14 7 C19 10 24 15 27 20 Z" fill="#F2DCB6"/>
+<!-- orelha caida, a direita -->
+<path d="M45 15 C57 17 63 28 62 40 C61 49 53 56 45 52 C41 42 41 23 45 15 Z" fill="#A4621F"/>
+
+<!-- cabeca -->
+<path d="M32 12 C45 12 54 22 54 34 C54 46 45 55 32 55 C19 55 10 46 10 34 C10 22 19 12 32 12 Z" fill="#CE8438"/>
+
+<g clip-path="url(#cabeca)">
+  <!-- fita da viseira -->
+  <path d="M6 24 C14 19 23 17 32 17 C41 17 50 19 58 24 L58 30 C50 25 41 23 32 23 C23 23 14 25 6 30 Z" fill="#5E8F38"/>
+  <!-- focinho claro -->
+  <ellipse cx="32" cy="47" rx="14" ry="10" fill="#F2DCB6"/>
+</g>
+
+<!-- olhos e nariz -->
+<circle cx="23" cy="36" r="3.4" fill="#2B1D12"/>
+<circle cx="41" cy="36" r="3.4" fill="#2B1D12"/>
+<path d="M27 44 C27 41 37 41 37 44 C37 47 35 49 32 49 C29 49 27 47 27 44 Z" fill="#2B1D12"/>
+</svg>

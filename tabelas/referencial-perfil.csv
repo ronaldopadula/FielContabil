@@ -1,0 +1,12 @@
+﻿perfil;regime;segmento;tab_patrimonial;tab_resultado
+lucro-real-geral;Lucro Real;PJ em Geral;L100A;L300A
+lucro-real-financeira;Lucro Real;Financeiras;L100B;L300B
+lucro-real-seguradora;Lucro Real;Seguradoras ou Entidades Abertas de Previdencia Complementar;L100C;L300C
+presumido-geral;Lucro Presumido;PJ em Geral;P100A;P150A
+presumido-financeira;Lucro Presumido;Financeiras;P100B;P150B
+imune-isenta-geral;Imunes e Isentas;PJ em Geral;U100A;U150A
+imune-isenta-ape;Imunes e Isentas;Associacao de Poupanca e Emprestimo;U100B;U150B
+imune-isenta-eapc;Imunes e Isentas;Entidades Abertas de Previdencia Complementar (Sem Fins Lucrativos);U100C;U150C
+imune-isenta-efpc;Imunes e Isentas;Entidades Fechadas de Previdencia Complementar;U100D;U150D
+imune-isenta-partido;Imunes e Isentas;Partidos Politicos;U100E;U150E
+futebol-saf;Entidades do Futebol;Entidades do Futebol / Sociedade Anonima de Futebol;S100;S150

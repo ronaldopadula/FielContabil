@@ -1,0 +1,20 @@
+codigo;descricao;origem
+001;Pessoa Jurídica (e-CNPJ ou e-PJ);transmitido
+203;Diretor;a conferir
+204;Conselheiro de Administração;a conferir
+205;Administrador;a conferir
+206;Administrador do Grupo;a conferir
+207;Administrador de Sociedade Filiada;a conferir
+220;Administrador Judicial - Pessoa Física;a conferir
+222;Administrador Judicial - Pessoa Jurídica - Profissional Responsável;a conferir
+223;Administrador Judicial/Gestor;a conferir
+226;Gestor Judicial;a conferir
+309;Procurador;a conferir
+312;Inventariante;a conferir
+313;Liquidante;a conferir
+315;Interventor;a conferir
+401;Titular - Pessoa Física - EIRELI;a conferir
+801;Empresário;a conferir
+900;Contador/Contabilista;transmitido
+940;Auditor Independente;a conferir
+999;Outros;a conferir

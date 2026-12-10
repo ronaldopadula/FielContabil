@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="O caramelo guarda-livros">
+<!--
+  O mascote: um vira-lata caramelo de guarda-livros.
+
+  O disco e TINTA, nao ambar. Caramelo sobre ambar sao a mesma familia de
+  matiz e empastam; sobre o azul-ardosia o pelo salta, e o ambar continua
+  sendo a cor da marca no resto do sistema.
+
+  As orelhas sao a assinatura do caramelo: uma em pe e uma caida. Alem de
+  ser o que se ve na rua, e a assimetria que faz o icone funcionar a 16px.
+-->
+<style>
+  .t{fill:none;stroke:#2B1D12;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+  .t2{fill:none;stroke:#2B1D12;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .pelo{fill:#CE8438}
+  .pelo-cl{fill:#F2DCB6}
+  .escuro{fill:#2B1D12}
+</style>
+
+<circle cx="120" cy="114" r="96" fill="#16233A"/>
+<ellipse cx="120" cy="207" rx="62" ry="9" fill="#0A1220" opacity=".55"/>
+
+<g id="cao">
+  <!-- cauda erguida em foice, que e como o caramelo anda -->
+  <path class="pelo" d="M158 184 C176 182 190 168 192 148 C193 138 186 134 182 142
+                        C178 158 170 170 156 174 Z"/>
+  <path class="pelo-cl" d="M186 142 C190 136 193 139 192 148 C191 155 189 161 186 166
+                           C187 157 187 148 186 142 Z"/>
+  <path class="t" d="M158 184 C176 182 190 168 192 148 C193 138 186 134 182 142
+                     C178 158 170 170 156 174"/>
+
+  <!-- corpo -->
+  <path class="pelo" d="M102 142 C92 154 86 170 86 186 C86 198 95 204 108 204 L146 204
+                        C158 204 164 196 163 182 C161 166 154 152 144 142 Z"/>
+  <!-- peito claro -->
+  <path class="pelo-cl" d="M120 150 C132 150 140 166 140 182 C140 196 132 204 120 204
+                           C108 204 100 196 100 182 C100 166 108 150 120 150 Z"/>
+  <path class="t" d="M102 144 C92 156 86 170 86 186 C86 198 95 204 108 204 L146 204
+                     C158 204 164 196 163 182 C161 166 154 152 144 142"/>
+
+  <!-- livro-razao aberto, ao lado -->
+  <g id="livro">
+    <path d="M22 184 L22 205 C34 200 49 200 59 205 L59 184 C49 179 34 179 22 184 Z" fill="#F7F0E2"/>
+    <path d="M59 184 L59 205 C69 200 84 200 96 205 L96 184 C84 179 69 179 59 184 Z" fill="#F7F0E2"/>
+    <path class="t" d="M22 184 L22 205 C34 200 49 200 59 205 C69 200 84 200 96 205 L96 184
+                       C84 179 69 179 59 184 C49 179 34 179 22 184 Z"/>
+    <path class="t" d="M59 184 L59 205"/>
+    <path class="t2" d="M29 190 L52 190 M29 196 L48 196 M67 190 L89 190" opacity=".4"/>
+  </g>
+
+  <!-- patas dianteiras, com manguitos de guarda-livros -->
+  <path class="pelo" d="M98 174 C95 184 95 196 98 201 C101 205 113 205 116 201 C119 196 117 184 114 174 Z"/>
+  <path class="pelo-cl" d="M96 192 C95 196 96 200 98 201 C101 205 113 205 116 201 C118 200 119 196 118 192 Z"/>
+  <path class="t" d="M98 174 C95 184 95 196 98 201 C101 205 113 205 116 201 C119 196 117 184 114 174"/>
+  <path class="t2" d="M102 200 L102 203 M109 200 L109 203"/>
+  <path d="M97 174 C101 172 112 172 115 174 L116 182 C112 180 100 180 96 182 Z" fill="#3B6322"/>
+  <path class="t2" d="M97 174 C101 172 112 172 115 174 L116 182 C112 180 100 180 96 182 Z"/>
+
+  <path class="pelo" d="M128 174 C125 184 125 196 128 201 C131 205 143 205 146 201 C149 196 147 184 144 174 Z"/>
+  <path class="pelo-cl" d="M126 192 C125 196 126 200 128 201 C131 205 143 205 146 201 C148 200 149 196 148 192 Z"/>
+  <path class="t" d="M128 174 C125 184 125 196 128 201 C131 205 143 205 146 201 C149 196 147 184 144 174"/>
+  <path class="t2" d="M132 200 L132 203 M139 200 L139 203"/>
+  <path d="M127 174 C131 172 142 172 145 174 L146 182 C142 180 130 180 126 182 Z" fill="#3B6322"/>
+  <path class="t2" d="M127 174 C131 172 142 172 145 174 L146 182 C142 180 130 180 126 182 Z"/>
+
+  <!-- Lapis atras da orelha caida, nao da orelha em pe: atras da orelha em
+       pe ele fica escondido pelo proprio cranio, e so o apagador aparece. -->
+  <g transform="rotate(13 174 60)">
+    <rect x="167" y="16" width="14" height="52" rx="1.5" fill="#E8B22E"/>
+    <path d="M167 16 L181 16 L181 27 L167 27 Z" fill="#C9586A"/>
+    <path d="M167 68 L181 68 L174 84 Z" fill="#F2DCB6"/>
+    <path d="M170.5 76 L177.5 76 L174 84 Z" fill="#2B1D12"/>
+    <path class="t2" d="M167 16 L167 68 L174 84 L181 68 L181 16 Z"/>
+    <path class="t2" d="M167 27 L181 27"/>
+  </g>
+
+  <!-- orelha direita: caida -->
+  <path class="pelo" d="M150 56 C166 58 178 72 181 90 C184 108 176 120 163 117 C154 102 148 74 150 56 Z"/>
+  <path class="t" d="M150 56 C166 58 178 72 181 90 C184 108 176 120 163 117 C156 114 150 104 147 90"/>
+  <!-- orelha esquerda: em pe, a marca do caramelo -->
+  <path class="pelo" d="M92 62 C84 46 76 30 72 18 C86 24 100 36 108 52 Z"/>
+  <path class="pelo-cl" d="M92 56 C88 46 84 37 81 30 C88 35 96 43 100 52 Z"/>
+  <path class="t" d="M92 62 C84 46 76 30 72 18 C86 24 100 36 108 52"/>
+
+  <!-- cranio -->
+  <path class="pelo" d="M120 46 C148 46 166 68 166 96 C166 122 148 143 120 143 C92 143 74 122 74 96 C74 68 92 46 120 46 Z"/>
+  <path class="t" d="M120 46 C148 46 166 68 166 96 C166 122 148 143 120 143 C92 143 74 122 74 96 C74 68 92 46 120 46 Z"/>
+
+  <!-- focinho claro -->
+  <path class="pelo-cl" d="M120 100 C139 100 153 110 153 124 C153 137 139 146 120 146 C101 146 87 137 87 124 C87 110 101 100 120 100 Z"/>
+  <path class="t" d="M120 100 C139 100 153 110 153 124 C153 137 139 146 120 146 C101 146 87 137 87 124 C87 110 101 100 120 100 Z"/>
+  <path class="escuro" d="M110 110 C110 105 130 105 130 110 C130 116 126 120 120 120 C114 120 110 116 110 110 Z"/>
+  <path class="t2" d="M120 120 L120 127"/>
+  <path class="t2" d="M120 127 C115 133 108 132 106 127 M120 127 C125 133 132 132 134 127"/>
+
+  <!-- olhos -->
+  <circle cx="99" cy="99" r="9" fill="#F7F2E8"/>
+  <circle cx="99" cy="99" r="6" class="escuro"/>
+  <circle cx="101.4" cy="96.4" r="2.2" fill="#fff"/>
+  <circle cx="144" cy="99" r="9" fill="#F7F2E8"/>
+  <circle cx="144" cy="99" r="6" class="escuro"/>
+  <circle cx="146.4" cy="96.4" r="2.2" fill="#fff"/>
+  <!-- pintas claras sobre os olhos, de vira-lata -->
+  <ellipse cx="97" cy="85" rx="7" ry="4" class="pelo-cl" opacity=".9"/>
+  <ellipse cx="146" cy="85" rx="7" ry="4" class="pelo-cl" opacity=".9"/>
+
+  <!-- viseira de guarda-livros -->
+  <path d="M80 72 C93 65 106 63 120 63 C134 63 147 65 160 72
+           C159 81 143 88 120 88 C97 88 81 81 80 72 Z" fill="#5E8F38"/>
+  <path d="M80 72 C93 65 106 63 120 63 C134 63 147 65 160 72
+           C159 76 152 80 141 83 C134 79 127 77 120 77 C113 77 106 79 99 83
+           C88 80 81 76 80 72 Z" fill="#8CC05C" opacity=".75"/>
+  <path class="t" d="M80 72 C93 65 106 63 120 63 C134 63 147 65 160 72
+                     C159 81 143 88 120 88 C97 88 81 81 80 72 Z"/>
+  <path d="M80 64 C93 57 106 55 120 55 C134 55 147 57 160 64
+           L160 72 C147 65 134 63 120 63 C106 63 93 65 80 72 Z" fill="#3B6322"/>
+  <path class="t" d="M80 64 C93 57 106 55 120 55 C134 55 147 57 160 64
+                     L160 72 C147 65 134 63 120 63 C106 63 93 65 80 72 Z"/>
+</g>
+</svg>
