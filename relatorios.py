@@ -143,8 +143,84 @@ def _tabela(titulo, cabecalho, linhas, nota='', marcas=None, peca=''):
                      f'<tbody>{"".join(corpo)}</tbody></table>' + rodape)}
 
 
+# ------------------------------------------------- o exercício ao lado
+#
+# Art. 176, § 1º, da Lei 6.404/1976: "As demonstrações de cada exercício
+# serão publicadas com a indicação dos valores correspondentes das
+# demonstrações do exercício anterior." Não é recomendação: sem a coluna, a
+# demonstração não está em condição de ser publicada.
+
+def _anterior(cx, exercicio):
+    """(ano, início, fim) do exercício anterior, ou None se for o primeiro."""
+    e = DEM.exercicio_anterior(cx, exercicio)
+    if not e:
+        return None
+    return e['ano'], e['dt_ini'], e['dt_fim']
+
+
+def _une_por_conta(atual, ant):
+    """Une as linhas dos dois exercícios pela conta.
+
+    Uma conta que teve movimento só no exercício anterior PRECISA aparecer,
+    com zero na coluna de hoje. Omiti-la esconderia justamente a variação
+    que a comparação existe para mostrar -- a despesa que havia e sumiu é
+    informação, não ausência de informação.
+    """
+    por_conta = {l['cod_agl']: l for l in ant}
+    saida, vistos = [], set()
+    for l in atual:
+        a = por_conta.get(l['cod_agl'])
+        n = dict(l)
+        n['vl_ant'] = a['vl_fim'] if a else 0.0
+        n['dc_ant'] = (a.get('dc_fim') or '') if a else ''
+        saida.append(n)
+        vistos.add(l['cod_agl'])
+    for a in ant:
+        if a['cod_agl'] not in vistos:
+            saida.append(dict(a, vl_fim=0.0, dc_fim='',
+                              vl_ant=a['vl_fim'],
+                              dc_ant=a.get('dc_fim') or ''))
+    saida.sort(key=lambda l: l['cod_agl'])
+    return saida
+
+
+def _sem_anterior(linhas):
+    """As mesmas linhas, com a coluna do exercício anterior vazia.
+
+    Vazia, e não zerada: no primeiro exercício não existe comparação, e
+    zero afirmaria que não houve movimento. O travessão diz a verdade.
+    """
+    return [dict(l, vl_ant=None, dc_ant='') for l in linhas]
+
+
+def _cel_ant(l):
+    """A célula do exercício anterior: valor, ou travessão quando não há."""
+    if l.get('vl_ant') is None:
+        return '—'
+    return f'{_num(l["vl_ant"])} {l.get("dc_ant","")}'.strip()
+
+
+def _cabecalho_comparativo(exercicio, ant, segundo='Descrição'):
+    """As duas colunas de valor, com o ano em cada uma.
+
+    "Exercício anterior" e "Exercício" não dizem qual ano é qual a quem lê a
+    demonstração impressa meses depois. O ano, sim.
+    """
+    return [{'rotulo': 'Conta', 'classe': 'c-cod'},
+            {'rotulo': segundo},
+            {'rotulo': f'{ant[0]}' if ant else 'Exercício anterior',
+             'classe': 'val'},
+            {'rotulo': f'{exercicio}', 'classe': 'val'}]
+
+
 def _bloco_balanco(cx, exercicio, de, ate, marcas=None):
     linhas = DEM.balanco(cx, exercicio, de, ate)
+    ant = _anterior(cx, exercicio)
+    if ant:
+        linhas = _une_por_conta(
+            linhas, DEM.balanco(cx, ant[0], ant[1], ant[2]))
+    else:
+        linhas = _sem_anterior(linhas)
     out = []
     for l in linhas:
         recuo = (l['nivel'] - 1) * 14 if l.get('nivel') else 0
@@ -153,20 +229,28 @@ def _bloco_balanco(cx, exercicio, de, ate, marcas=None):
             f'<span class="cod">{DOC.esc(l["cod_agl"])}</span>',
             f'<span style="padding-left:{recuo}px">'
             f'{DOC.esc(l["descricao"])}</span>',
-            f'{_num(l["vl_ini"])} {l.get("dc_ini","")}'.strip(),
+            _cel_ant(l),
             f'{_num(l["vl_fim"])} {l.get("dc_fim","")}'.strip()]})
-    return _tabela(
-        'Balanço Patrimonial',
-        [{'rotulo': 'Conta', 'classe': 'c-cod'},
-         {'rotulo': 'Descrição'},
-         {'rotulo': 'Saldo anterior', 'classe': 'val'},
-         {'rotulo': 'Saldo final', 'classe': 'val'}], out,
-        'Lei 6.404/1976, art. 176, I. Os valores do exercício anterior são '
-        'os saldos de abertura do período.', marcas, 'BP')
+    nota = 'Lei 6.404/1976, art. 176, I e § 1º.'
+    if not ant:
+        nota += (' Não há exercício anterior cadastrado: este é o primeiro, '
+                 'e a coluna de comparação sai vazia.')
+    return _tabela('Balanço Patrimonial',
+                   _cabecalho_comparativo(exercicio, ant), out,
+                   nota, marcas, 'BP')
 
 
 def _bloco_resultado(cx, exercicio, de, ate, ini, marcas=None):
+    # A coluna de comparação é o EXERCÍCIO anterior inteiro, apurado sobre o
+    # período dele -- e não o "período imediatamente anterior" do J150, que
+    # é outra coisa e era o que saía aqui antes.
     linhas = DEM.resultado(cx, exercicio, de, ate, inicio_exercicio=ini)
+    ant = _anterior(cx, exercicio)
+    if ant:
+        linhas = _une_por_conta(linhas, DEM.resultado(
+            cx, ant[0], ant[1], ant[2], inicio_exercicio=ant[1]))
+    else:
+        linhas = _sem_anterior(linhas)
     out = []
     for l in linhas:
         recuo = (l['nivel'] - 1) * 14 if l.get('nivel') else 0
@@ -175,33 +259,51 @@ def _bloco_resultado(cx, exercicio, de, ate, ini, marcas=None):
             f'<span class="cod">{DOC.esc(l["cod_agl"])}</span>',
             f'<span style="padding-left:{recuo}px">'
             f'{DOC.esc(l["descricao"])}</span>',
-            f'{_num(l["vl_ini"])} {l.get("dc_ini","")}'.strip(),
+            _cel_ant(l),
             f'{_num(l["vl_fim"])} {l.get("dc_fim","")}'.strip()]})
-    return _tabela(
-        'Demonstração do Resultado do Exercício',
-        [{'rotulo': 'Conta', 'classe': 'c-cod'},
-         {'rotulo': 'Descrição'},
-         {'rotulo': 'Exercício anterior', 'classe': 'val'},
-         {'rotulo': 'Exercício', 'classe': 'val'}], out,
-        'Lei 6.404/1976, art. 176, III.', marcas, 'DRE')
+    nota = 'Lei 6.404/1976, art. 176, III e § 1º.'
+    if not ant:
+        nota += (' Não há exercício anterior cadastrado: este é o primeiro, '
+                 'e a coluna de comparação sai vazia.')
+    return _tabela('Demonstração do Resultado do Exercício',
+                   _cabecalho_comparativo(exercicio, ant), out,
+                   nota, marcas, 'DRE')
 
 
 def _bloco_abrangente(cx, exercicio, de, ate, ini):
     d = DEM.abrangente(cx, exercicio, de, ate, inicio_exercicio=ini)
-    out = [{'forte': True, 'cel': ['Resultado líquido do exercício',
-                                   _num(d['resultado_liquido'])]}]
+    ant = _anterior(cx, exercicio)
+    da = (DEM.abrangente(cx, ant[0], ant[1], ant[2], inicio_exercicio=ant[1])
+          if ant else None)
+    outros_ant = {i['codigo']: i['valor'] for i in (da['outros'] if da else [])}
+
+    def par(rotulo, valor, valor_ant, **kw):
+        return dict(kw, cel=[rotulo,
+                             _num(valor_ant) if valor_ant is not None else '—',
+                             _num(valor)])
+
+    out = [par('Resultado líquido do exercício', d['resultado_liquido'],
+               da['resultado_liquido'] if da else None, forte=True)]
+    codigos = [i['codigo'] for i in d['outros']]
     for i in d['outros']:
-        out.append({'cel': [f'<span class="cod">{DOC.esc(i["codigo"])}</span> '
-                            + DOC.esc(i['descricao']), _num(i['valor'])]})
-    if d['sem_itens']:
-        out.append({'cel': ['Outros resultados abrangentes', '—']})
+        out.append(par(f'<span class="cod">{DOC.esc(i["codigo"])}</span> '
+                       + DOC.esc(i['descricao']), i['valor'],
+                       outros_ant.get(i['codigo'], 0.0) if da else None))
+    # item que existiu só no exercício anterior não pode sumir da comparação
+    for i in (da['outros'] if da else []):
+        if i['codigo'] not in codigos:
+            out.append(par(f'<span class="cod">{DOC.esc(i["codigo"])}</span> '
+                           + DOC.esc(i['descricao']), 0.0, i['valor']))
+    if d['sem_itens'] and not (da and da['outros']):
+        out.append({'cel': ['Outros resultados abrangentes', '—', '—']})
     else:
-        out.append({'forte': True,
-                    'cel': ['Total dos outros resultados abrangentes',
-                            _num(d['total_outros'])]})
-    out.append({'forte': True, 'classe': 'total',
-                'cel': ['Resultado abrangente do exercício',
-                        _num(d['resultado_abrangente'])]})
+        out.append(par('Total dos outros resultados abrangentes',
+                       d['total_outros'],
+                       da['total_outros'] if da else None, forte=True))
+    out.append(par('Resultado abrangente do exercício',
+                   d['resultado_abrangente'],
+                   da['resultado_abrangente'] if da else None,
+                   forte=True, classe='total'))
     nota = ('CPC 26. ' + ('Esta companhia não tem itens de outros resultados '
                           'abrangentes no período: o resultado abrangente '
                           'é igual ao resultado líquido.'
@@ -210,11 +312,13 @@ def _bloco_abrangente(cx, exercicio, de, ate, ini):
                           'sem passar pelo resultado.'))
     return _tabela('Demonstração do Resultado Abrangente',
                    [{'rotulo': 'Descrição'},
-                    {'rotulo': 'Valor', 'classe': 'val'}], out, nota)
+                    {'rotulo': f'{ant[0]}' if ant else 'Exercício anterior',
+                     'classe': 'val'},
+                    {'rotulo': f'{exercicio}', 'classe': 'val'}], out, nota)
 
 
-def _bloco_mutacoes(cx, exercicio, de, ate, marcas=None):
-    linhas = DEM.mutacoes(cx, exercicio, de, ate)
+def _mutacoes_tabela(cx, ano, de, ate, marcas, titulo):
+    linhas = DEM.mutacoes(cx, ano, de, ate)
     out = []
     for l in linhas:
         out.append({'conta': l['cod_agl'], 'cel': [
@@ -222,22 +326,43 @@ def _bloco_mutacoes(cx, exercicio, de, ate, marcas=None):
             DOC.esc(l['descricao']),
             f'{_num(l["vl_ini"])} {l.get("dc_ini","")}'.strip(),
             f'{_num(l["vl_fim"])} {l.get("dc_fim","")}'.strip()]})
-    return _tabela(
-        'Demonstração das Mutações do Patrimônio Líquido',
-        [{'rotulo': 'Conta', 'classe': 'c-cod'},
-         {'rotulo': 'Descrição'},
-         {'rotulo': 'Saldo inicial', 'classe': 'val'},
-         {'rotulo': 'Saldo final', 'classe': 'val'}], out,
-        'Lei 6.404/1976, art. 186, § 2º — a demonstração de lucros ou '
-        'prejuízos acumulados está incluída a seguir.', marcas, 'DMPL')
+    return _tabela(titulo,
+                   [{'rotulo': 'Conta', 'classe': 'c-cod'},
+                    {'rotulo': 'Descrição'},
+                    {'rotulo': 'Saldo inicial', 'classe': 'val'},
+                    {'rotulo': 'Saldo final', 'classe': 'val'}], out,
+                   '', marcas, 'DMPL')
 
 
-def _bloco_dlpa(cx, exercicio, de, ate):
-    try:
-        d = DEM.lucros_acumulados(cx, exercicio, de, ate)
-    except ErroEscrituracao as e:
-        return {'titulo': 'Demonstração de Lucros ou Prejuízos Acumulados',
-                'nota': '', 'html': f'<p class="aviso">{DOC.esc(str(e))}</p>'}
+def _bloco_mutacoes(cx, exercicio, de, ate, marcas=None):
+    """A DMPL do exercício, e abaixo a do exercício anterior.
+
+    Esta peça mostra movimentação, não saldo: a comparação não cabe numa
+    coluna ao lado, porque cada exercício tem o seu próprio par de saldos
+    inicial e final. Dois blocos empilhados é como se apresenta uma DMPL
+    comparativa, e é o que atende ao § 1º do art. 176 sem distorcer a peça.
+    """
+    titulo = 'Demonstração das Mutações do Patrimônio Líquido'
+    atual = _mutacoes_tabela(cx, exercicio, de, ate, marcas,
+                             f'{titulo} — exercício de {exercicio}')
+    ant = _anterior(cx, exercicio)
+    html = atual['html']
+    if ant:
+        anterior = _mutacoes_tabela(cx, ant[0], ant[1], ant[2], marcas,
+                                    f'Exercício de {ant[0]}')
+        html = (f'<h3 class="dem-sub">Exercício de {exercicio}</h3>' + html
+                + f'<h3 class="dem-sub">Exercício de {ant[0]}</h3>'
+                + anterior['html'])
+    nota = ('Lei 6.404/1976, art. 186, § 2º — a demonstração de lucros ou '
+            'prejuízos acumulados está incluída a seguir.')
+    if not ant:
+        nota += (' Não há exercício anterior cadastrado: este é o primeiro, '
+                 'e não há bloco de comparação.')
+    return {'titulo': titulo, 'nota': nota, 'html': html}
+
+
+def _dlpa_tabela(cx, ano, de, ate, titulo):
+    d = DEM.lucros_acumulados(cx, ano, de, ate)
     out = [{'forte': True, 'cel': ['Saldo no início do exercício',
                                    f'{_num(d["saldo_inicial"])} '
                                    f'{d["dc_inicial"]}'.strip()]}]
@@ -246,11 +371,40 @@ def _bloco_dlpa(cx, exercicio, de, ate):
     out.append({'forte': True, 'classe': 'total',
                 'cel': ['Saldo no fim do exercício',
                         f'{_num(d["saldo_final"])} {d["dc_final"]}'.strip()]})
-    return _tabela(
-        'Demonstração de Lucros ou Prejuízos Acumulados',
-        [{'rotulo': f'Conta {d["conta"]} — {d["descricao"]}'},
-         {'rotulo': 'Valor', 'classe': 'val'}], out,
-        'Lei 6.404/1976, art. 176, II.')
+    return _tabela(titulo,
+                   [{'rotulo': f'Conta {d["conta"]} — {d["descricao"]}'},
+                    {'rotulo': 'Valor', 'classe': 'val'}], out, '')
+
+
+def _bloco_dlpa(cx, exercicio, de, ate):
+    """Como a DMPL: movimentação de um exercício, comparada em dois blocos."""
+    titulo = 'Demonstração de Lucros ou Prejuízos Acumulados'
+    try:
+        atual = _dlpa_tabela(cx, exercicio, de, ate, titulo)
+    except ErroEscrituracao as e:
+        return {'titulo': titulo, 'nota': '',
+                'html': f'<p class="aviso">{DOC.esc(str(e))}</p>'}
+    html = atual['html']
+    ant = _anterior(cx, exercicio)
+    nota = 'Lei 6.404/1976, art. 176, II e § 1º.'
+    if ant:
+        try:
+            anterior = _dlpa_tabela(cx, ant[0], ant[1], ant[2],
+                                    f'Exercício de {ant[0]}')
+            html = (f'<h3 class="dem-sub">Exercício de {exercicio}</h3>'
+                    + html
+                    + f'<h3 class="dem-sub">Exercício de {ant[0]}</h3>'
+                    + anterior['html'])
+        except ErroEscrituracao as e:
+            # o exercício anterior pode não ter conta de lucros acumulados
+            # definida; dizer por que a comparação falta é melhor do que
+            # omiti-la em silêncio
+            html += (f'<p class="dem-nota">Exercício de {ant[0]}: '
+                     f'{DOC.esc(str(e))}</p>')
+    else:
+        nota += (' Não há exercício anterior cadastrado: este é o primeiro, '
+                 'e não há bloco de comparação.')
+    return {'titulo': titulo, 'nota': nota, 'html': html}
 
 
 def _bloco_fluxos(cx, exercicio, de, ate, dispensa):
@@ -272,10 +426,34 @@ def _bloco_fluxos(cx, exercicio, de, ate, dispensa):
                 'html': texto}
 
     d = FX.direto(cx, exercicio, de, ate)
+
+    # A coluna do exercício anterior traz só o líquido de cada linha:
+    # repetir recebimentos e pagamentos dos dois anos daria oito colunas
+    # numa folha A4, e o que se compara numa DFC é o fluxo líquido.
+    ant = _anterior(cx, exercicio)
+    da = None
+    if ant:
+        try:
+            if not FX.confere(cx, ant[0], ant[1], ant[2]):
+                da = FX.direto(cx, ant[0], ant[1], ant[2])
+        except ErroEscrituracao:
+            da = None
+    liq_ant, grupo_ant = {}, {}
+    if da:
+        for g in da['grupos']:
+            grupo_ant[g['nome']] = g['total']
+            for l in g['linhas']:
+                liq_ant[l['conta']] = l['liquido']
+
+    def ca(v):
+        """A célula do exercício anterior."""
+        return _val(v) if da and v is not None else '—'
+
     out = []
     for g in d['grupos']:
         out.append({'forte': True, 'classe': 'grupo',
                     'cel': [DOC.esc(g['nome']), '', '',
+                            ca(grupo_ant.get(g['nome'], 0.0)),
                             _val(g['total'])]})
         for l in g['linhas']:
             out.append({'cel': [
@@ -283,24 +461,38 @@ def _bloco_fluxos(cx, exercicio, de, ate, dispensa):
                 + DOC.esc(l['descricao']),
                 _num(l['recebimentos']) if l['recebimentos'] else '',
                 _val(l['pagamentos']) if l['pagamentos'] else '',
+                ca(liq_ant.get(l['conta'], 0.0)),
                 _val(l['liquido'])]})
     out.append({'forte': True, 'classe': 'total',
                 'cel': ['Variação líquida do caixa e equivalentes',
-                        '', '', _val(d['total'])]})
+                        '', '', ca(da['total'] if da else None),
+                        _val(d['total'])]})
     out.append({'cel': ['Caixa e equivalentes no início do período',
-                        '', '', _val(d['caixa_inicial'])]})
+                        '', '', ca(da['caixa_inicial'] if da else None),
+                        _val(d['caixa_inicial'])]})
     out.append({'forte': True,
                 'cel': ['Caixa e equivalentes no fim do período',
-                        '', '', _val(d['caixa_final'])]})
+                        '', '', ca(da['caixa_final'] if da else None),
+                        _val(d['caixa_final'])]})
+
+    nota_dfc = ('Método direto — CPC 03 (R2), item 18, a. A Nota Explicativa '
+                'NE2 registra que o IASB o prefere e encoraja.')
+    if ant and not da:
+        nota_dfc += (f' A coluna de {ant[0]} não pôde ser apurada: as contas '
+                     'daquele exercício não estão todas classificadas quanto '
+                     'ao fluxo de caixa.')
+    elif not ant:
+        nota_dfc += (' Não há exercício anterior cadastrado: este é o '
+                     'primeiro, e a coluna de comparação sai vazia.')
 
     tab = _tabela(
         'Demonstração dos Fluxos de Caixa',
         [{'rotulo': 'Descrição'},
          {'rotulo': 'Recebimentos', 'classe': 'val'},
          {'rotulo': 'Pagamentos', 'classe': 'val'},
-         {'rotulo': 'Líquido', 'classe': 'val'}], out,
-        'Método direto — CPC 03 (R2), item 18, a. A Nota Explicativa NE2 '
-        'registra que o IASB o prefere e encoraja.')
+         {'rotulo': f'{ant[0]} líquido' if ant else 'Exercício anterior',
+          'classe': 'val'},
+         {'rotulo': f'{exercicio} líquido', 'classe': 'val'}], out, nota_dfc)
 
     extra = ''
     if not d['confere']:

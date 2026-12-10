@@ -11,57 +11,43 @@ Levantado em 10/12/2026, contra o código desta data.
 
 ## Parte 1 — O que a lei exige e o sistema não cumpre
 
-### 1.1 Os valores do exercício anterior (art. 176, § 1º) — **defeito confirmado**
+### 1.1 Os valores do exercício anterior (art. 176, § 1º) — **corrigido**
 
 > § 1º As demonstrações de cada exercício serão publicadas com a indicação
 > dos valores correspondentes das demonstrações do exercício anterior.
 
-Isto não é recomendação: é condição de validade da publicação. O estado
-atual, peça por peça:
+**Corrigido em 10/12/2026.** O que havia: a DRE publicada reaproveitava
+`demonstracoes.resultado()`, escrita para o registro **J150 da ECD**, onde
+o campo inicial é "o saldo final da linha no período imediatamente
+anterior" -- que para a ECD pode ser um trimestre do mesmo ano. A coluna
+saía rotulada "Exercício anterior" e trazia outro número; e DRA, DLPA e DFC
+não tinham coluna de comparação nenhuma.
 
-| Peça | Coluna comparativa | Situação |
-|---|---|---|
-| Balanço Patrimonial | "Saldo anterior" | Aceitável. Para contas patrimoniais, o saldo de abertura do período é o saldo de encerramento do exercício anterior. O rótulo é que engana. |
-| DRE | "Exercício anterior" | **Errada.** Ver abaixo. |
-| DRA — Resultado Abrangente | nenhuma | **Falta.** |
-| DMPL | "Saldo inicial"/"Saldo final" | Mostra a movimentação do ano, que é a natureza da peça, mas **não traz a DMPL do exercício anterior**. |
-| DLPA | nenhuma | **Falta.** |
-| DFC | nenhuma | **Falta.** |
+Como ficou:
 
-**O defeito da DRE, em detalhe.** `relatorios.py` monta a DRE chamando
-`demonstracoes.resultado()`, que foi escrita para o registro **J150 da
-ECD**. Lá, o campo inicial é, nas palavras do próprio manual, "o saldo
-final da linha no **período imediatamente anterior**" — que para a ECD pode
-ser um trimestre ou outro período de apuração do mesmo ano. Para a ECD,
-está certo. Para a demonstração publicada, não: a lei pede o **exercício
-social anterior**.
+| Peça | Comparação |
+|---|---|
+| Balanço Patrimonial | duas colunas, com o ano em cada cabeçalho |
+| DRE | idem, apurada sobre o período do exercício anterior |
+| DRA | idem |
+| DMPL | dois blocos empilhados, um por exercício |
+| DLPA | dois blocos empilhados |
+| DFC | coluna do líquido do exercício anterior |
 
-Medido na base de demonstração (Marcenaria Aurora, exercício de 2026):
+Três decisões que ficaram no código, e o porquê:
 
-```
-coluna rotulada "Exercício anterior"   Receita de Vendas    446.000,00
-receita real do exercício de 2025      Receita de Vendas  1.468.000,00
-```
+- **`demonstracoes.resultado()` não foi tocada.** Ela serve à ECD e estava
+  certa para o J150. O que entrou foi `exercicio_anterior()`, ao lado, com
+  um comentário dizendo qual é qual -- porque confundir as duas foi o
+  defeito.
+- **Conta que teve movimento só no exercício anterior continua aparecendo**,
+  com zero na coluna de hoje. Omiti-la esconderia justamente a variação que
+  a comparação existe para mostrar.
+- **No primeiro exercício a coluna sai com travessão, não com zero**, e a
+  peça diz por quê. Zero afirma que não houve movimento; travessão diz que
+  não há com o que comparar.
 
-A coluna carrega um número que não é o que o rótulo promete. E, quando o
-exercício anterior tiver sido encerrado, as contas de resultado abrem em
-zero — a coluna mostraria zeros.
-
-**O que fazer.** Separar as duas coisas, que hoje são a mesma função:
-
-- `demonstracoes.resultado()` continua como está, servindo à ECD. Não se
-  toca: a ECD depende dela e está correta para o J150.
-- uma função nova monta a demonstração **publicável**, com a coluna do
-  exercício anterior apurada sobre o período daquele exercício.
-- as cinco peças passam a ter duas colunas, com o ano em cada cabeçalho
-  (`2026` e `2025`), não "anterior" e "atual".
-- quando não houver exercício anterior na base — primeiro exercício, ou
-  base recém-migrada —, a coluna sai com um travessão e uma nota dizendo
-  por quê, em vez de zero. Zero é uma afirmação; travessão é a verdade.
-
-**Custo:** médio. O cálculo já existe; o que falta é escolher o período
-certo e dobrar as colunas. **Benefício:** sai de "não publicável" para
-"publicável". É o item mais importante do roteiro inteiro.
+Guardado por `testar_comparativo.py`.
 
 ### 1.2 As notas explicativas não guiam o que a lei manda indicar
 
@@ -221,8 +207,8 @@ resultado possível.
 
 ## Ordem sugerida
 
-1. **Coluna do exercício anterior nas cinco peças** (1.1) — sem isso as
-   demonstrações não são publicáveis.
+1. ~~Coluna do exercício anterior nas peças (1.1)~~ — **feito em
+   10/12/2026**.
 2. **ECD no PVA** (1.4) — não é código, é a prova que falta.
 3. **Lista de conferência das notas explicativas** (1.2).
 4. **Análise crítica antes do fechamento** (2.3) — barato e acha erro.

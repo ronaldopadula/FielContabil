@@ -202,6 +202,24 @@ def balanco(cx, exercicio, de, ate, zerados=False):
     return linhas
 
 
+def exercicio_anterior(cx, exercicio):
+    """O exercício social imediatamente anterior, ou None se não houver.
+
+    Não confundir com _periodo_anterior(), logo abaixo: aquele serve ao
+    registro J150 da ECD, onde "anterior" quer dizer o período de apuração
+    imediatamente anterior -- que pode ser um trimestre do mesmo ano. Este
+    aqui é o EXERCÍCIO anterior, que é o que o art. 176, § 1º, da Lei
+    6.404/1976 manda pôr ao lado na demonstração publicada.
+
+    Confundir os dois foi exatamente o defeito que esta função corrige: a
+    DRE saía com uma coluna rotulada "Exercício anterior" que trazia o
+    movimento de outro período.
+    """
+    r = cx.execute('SELECT * FROM exercicio WHERE ano < ? '
+                   ' ORDER BY ano DESC LIMIT 1', (int(exercicio),)).fetchone()
+    return dict(r) if r else None
+
+
 def _periodo_anterior(cx, exercicio, de, inicio_exercicio):
     """O período imediatamente anterior a este, para o campo inicial do J150.
 
