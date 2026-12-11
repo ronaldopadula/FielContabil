@@ -147,7 +147,26 @@ ok(not achados['termo'], 'nenhum termo de cliente real',
 ok(not achados['segredo'], 'nenhuma chave nem token',
    '; '.join(achados['segredo'][:4]))
 
-print('\n4. A licença acompanha o código')
+print('\n4. A versão é uma só, e está onde se procura por ela')
+# A versão num lugar só: app.py. Se ela for repetida no README ou nos
+# manuais, um dia alguém atualiza um e esquece o outro, e o sistema passa a
+# dizer duas coisas diferentes sobre si mesmo.
+import re as _re
+_app = open(os.path.join(BASE, 'app.py'), encoding='utf-8').read()
+_m = _re.search(r"^VERSAO = '([^']+)'", _app, _re.M)
+ok(_m is not None, 'app.py declara VERSAO')
+if _m:
+    v = _m.group(1)
+    ok(_re.fullmatch(r'\d+\.\d+\.\d+', v),
+       f'no formato maior.menor.correção ({v})', v)
+    ok("'versao': VERSAO" in _app,
+       'e a entrega à interface, para a tela poder exibi-la')
+    # a versão do ESQUEMA é outra coisa, e confundi-las seria caro
+    _mig = open(os.path.join(BASE, 'migrar_tudo.py'), encoding='utf-8').read()
+    ok('VERSAO_ATUAL' in _mig,
+       'a versão do esquema continua com nome próprio, sem se confundir')
+
+print('\n5. A licença acompanha o código')
 lic = os.path.join(BASE, 'LICENSE')
 ok(os.path.exists(lic), 'o arquivo LICENSE existe')
 if os.path.exists(lic):

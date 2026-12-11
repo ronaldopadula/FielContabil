@@ -24,12 +24,12 @@ Falta:
       `docs/telas/`, já cobrindo a autorização, a duplicação, as três
       formas de retificação e a coluna do exercício anterior.
 
-- [ ] **O número de versão.** O sistema não tem nenhum: nem tag, nem
-      `__version__`, nem arquivo `VERSION`. O `VERSAO_ATUAL = 7` de
-      `migrar_tudo.py` é a versão do esquema do banco, outra coisa.
-      `0.1.0` é o que cabe enquanto a ECD não passar pelo PVA e nenhum
-      contador de fora tiver usado; `1.0.0` quando as duas coisas
-      acontecerem.
+- [x] ~~O número de versão~~ — **`0.1.0`**, declarado em `app.py` e exibido
+      no aviso de abertura e no pé da barra lateral. 0.x enquanto a ECD não
+      passar pelo PVA e nenhum contador de fora tiver usado o sistema;
+      `1.0.0` quando as duas coisas acontecerem. Falta só publicar o Release
+      `v0.1.0` no GitHub, marcado como *pre-release*.
+
 - [ ] **Descrição e tópicos do repositório**, nas configurações do GitHub:
       *Escrituração contábil completa, em software livre. Do lançamento à
       ECD, sem depender de nuvem de ninguém.* — tópicos `contabilidade`,

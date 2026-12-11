@@ -27,6 +27,16 @@ from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
+# A versao do sistema. Nao confundir com migrar_tudo.VERSAO_ATUAL, que e a
+# versao do ESQUEMA da base -- um contador interno de migracoes.
+#
+# 0.x enquanto duas coisas nao acontecerem: um arquivo gerado por este
+# sistema ser aceito pelo PVA da Receita, e um contador que nao seja o autor
+# escriturar um exercicio inteiro nele. Ate la, 1.0 prometeria uma maturidade
+# que ninguem verificou -- e em software de contabilidade esse numero e lido
+# como "pode escriturar meu cliente com isto".
+VERSAO = '0.1.0'
+
 CODIGO = os.path.dirname(os.path.abspath(__file__))
 
 # Onde ficam os DADOS: as bases, a pasta das empresas, os arquivos gerados.
@@ -672,6 +682,7 @@ def ep_config(cx, q):
     ult = cx.execute("""SELECT MAX(data) d FROM lancamento
                         WHERE estado='escriturado' AND ano >= ?""", (aberto,)).fetchone()['d']
     return {'config': cfg, 'exercicio_aberto': aberto, 'rascunhos': rasc,
+            'versao': VERSAO,
             'exercicios': EMP.exercicios(cx),
             # só os que podem ser citados hoje, para a lista do lançamento
             'participantes': [
@@ -698,7 +709,7 @@ def ep_sessao(cx, q):
     """Quem esta na sessao e o que pode. A interface se monta a partir daqui."""
     u = getattr(cx, 'autenticado', None)
     e = EMP.atual(cx) or {}
-    return {'instalado': U.instalado(cx), 'usuario': u,
+    return {'instalado': U.instalado(cx), 'usuario': u, 'versao': VERSAO,
             'empresa_cadastrada': EMP.cadastrada(cx),
             'empresa_nome': e.get('nome', ''),
             'tem_plano': bool(cx.execute(
@@ -1935,7 +1946,7 @@ def main():
 
     url = f'http://127.0.0.1:{srv.server_port}'
     print('=' * 58)
-    print(f'  FIEL CONTABIL — {titulo}')
+    print(f'  FIEL CONTABIL {VERSAO} — {titulo}')
     print('=' * 58)
     for linha in linhas:
         print(linha)

@@ -525,6 +525,7 @@ let EMPRESA_OK = true;
 /* O período dos exercícios cadastrados. As telas que não recebem data partem
    daqui, e não de datas escritas no código: cada empresa tem os seus. */
 let PERIODO = {de:'', ate:''}, EXERCICIOS = [], PARTICIPANTES = [];
+let VERSAO = '';
 /* O exercício aberto: é o período que o balancete e o diário mostram por
    omissão, porque é nele que se está trabalhando. */
 const exAberto = () => {
@@ -876,6 +877,7 @@ async function recarregaConfig(){
   CFG = {...d.config, exercicio_aberto:d.exercicio_aberto, rascunhos:d.rascunhos};
   EXERCICIOS = d.exercicios || [];
   PARTICIPANTES = d.participantes || [];
+  VERSAO = d.versao || VERSAO;
   const n = $('#nav-rasc');
   if(n) n.textContent = d.rascunhos ? d.rascunhos : '';
   const r = $('#rodape');
@@ -888,7 +890,11 @@ async function recarregaConfig(){
     r.innerHTML = `Escrituração aberta em ${d.exercicio_aberto}.`
       + (ini && ini <= ult
          ? `<br>${ini === ult ? ini : ini + ' a ' + ult} encerrado${ini===ult?'':'s'}.`
-         : '');
+         : '')
+      /* A versão fica aqui, no pé: quem relata um defeito precisa dizer de
+         qual versão está falando, e procurá-la no código não é tarefa de
+         quem usa. */
+      + (VERSAO ? `<br><span class="cod" style="opacity:.55">Fiel Contábil ${esc(VERSAO)}</span>` : '');
   }
   const ms = $('#marca-sub');
   if(ms) ms.textContent = PERIODO.de
