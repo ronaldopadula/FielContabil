@@ -303,7 +303,14 @@ signatários, usuários, diários, modelos, exercícios e livros emitidos.
 
 ## O que falta
 
-- ECF — blocos C, E, J, K, L, M e N
+- ECF — blocos 0, C, E, J, K, L, M, N e Y. O plano de contas referencial
+  que o sistema já carrega é o da ECF, de modo que o bloco L é derivável;
+  o bloco M (e-Lalur e e-Lacs) depende de informação tributária que a
+  escrituração não contém. Planejamento em [ROTEIRO.md](ROTEIRO.md),
+  Parte 4
+- EFD ICMS-IPI (SPED Fiscal) — **fora de alcance por desenho**, e não por
+  falta de tempo: ela se constrói sobre o documento fiscal, que este
+  sistema não conhece (ROTEIRO.md, 4.1)
 - DVA (só obriga companhia aberta — art. 176, V)
 - Destinação do resultado no encerramento
 
