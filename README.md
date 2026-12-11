@@ -344,9 +344,30 @@ um cliente.
 ## A dívida
 
 O nome **Fiel Contábil** e a ideia de um cão contador vêm do projeto
-homônimo que a **APOENA Soluções em Software Livre** publicou em 2003, de
-autoria de **Guilherme Lacerda** e **Claudimir Zavalik**, feito para a
-contabilidade de sindicatos.
+homônimo da **APOENA Soluções em Software Livre Ltda.**, de autoria de
+**Guilherme Lacerda** e **Claudimir Zavalik**.
+
+O *Guia de Utilização* do projeto original conta a origem: ele começou em
+**2003**, da necessidade do **Sindicato dos Bancários de Porto Alegre e
+Região** de informatizar a contabilidade com ferramentas livres — e o
+próprio sindicato arcou com o custo da primeira versão. Depois vieram a
+Associação Software Livre .ORG, a APCEF-RS e a Federação dos Bancários do
+RS. O `ChangeLog` do código marca a versão **1.0 em 01/03/2004** e a **2.4
+em 21/08/2006**; há ainda uma entrada 2.5, de 19/03/2007, embora o arquivo
+`VERSION` do último instantâneo preservado continue marcando 2.4.
+
+**Aquele projeto não era livre no sentido que este é.** Apesar do nome da
+empresa, o FIEL de 2003 saiu sob **Creative Commons BY-NC-SA 2.0 BR** — o
+cabeçalho do próprio sistema declara isso em `cwCabec.php`, e o manual de
+instalação é explícito: *"Você não pode, em hipótese alguma: fazer uso
+comercial do produto."* Uma licença com cláusula não comercial impede o
+escritório de contabilidade de usar o sistema para atender clientes, que é
+precisamente o uso a que ele se destinava.
+
+Este sistema é **AGPL-3.0**, que permite o uso comercial e exige em troca
+que quem o serve pela rede ofereça o código. **A licença deste repositório
+alcança apenas o código novo**; o material de 2003, preservado na tag,
+permanece sob a licença que seus autores lhe deram.
 
 O código daquele projeto está preservado neste mesmo repositório, na tag
 [`v2.4-apoena`](../../tree/v2.4-apoena), que aponta para o commit `3e3ab9c`
@@ -370,7 +391,7 @@ certas, e que estão aqui:
 O que mudou foi *como* o isolamento é garantido, e é a diferença entre
 confiar que ninguém erra e não dar a ninguém a chance de errar.
 
-O mascote também mudou de raça: o fox terrier de 2003 virou um vira-lata
+O mascote também mudou de raça: o fox terrier do FIEL original virou um vira-lata
 caramelo de guarda-livros, de viseira, manguitos e lápis atrás da orelha.
 A pasta [`marca/`](marca/) tem os arquivos e o porquê de cada escolha.
 
