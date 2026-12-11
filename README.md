@@ -344,12 +344,12 @@ homônimo que a **APOENA Soluções em Software Livre** publicou em 2003, de
 autoria de **Guilherme Lacerda** e **Claudimir Zavalik**, feito para a
 contabilidade de sindicatos.
 
-O código daquele projeto está preservado neste mesmo repositório, no
-[commit 3e3ab9c](../../tree/3e3ab9caaa23351633ec23ba972051a144392ebb) — o
-último antes da reescrita. Para tê-lo de volta na íntegra:
+O código daquele projeto está preservado neste mesmo repositório, na tag
+[`v2.4-apoena`](../../tree/v2.4-apoena), que aponta para o commit `3e3ab9c`
+— o último antes da reescrita. Para tê-lo de volta na íntegra:
 
 ```sh
-git checkout 3e3ab9c
+git checkout v2.4-apoena
 ```
 
 Este é outro sistema. Nenhuma linha daquele código foi reaproveitada — o

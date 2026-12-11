@@ -24,11 +24,9 @@ Falta:
       ser atualizadas antes de entrar: foram escritas antes da duplicação,
       da autorização, das três formas de retificação e da coluna do
       exercício anterior.
-- [ ] **A tag `v2.4-apoena`**, apontando para o commit `3e3ab9c`. O push de
-      tag foi recusado pelo GitHub com HTTP 403. Cria-se pela interface:
-      *Releases → Create a new release → Choose a tag*. Enquanto não
-      existir, a mensagem do commit `7ab0011`, que a menciona, está adiante
-      do fato.
+- [x] ~~A tag `v2.4-apoena`~~ — **criada**, apontando para o commit
+      `3e3ab9c`. O código de 2003 volta com `git checkout v2.4-apoena`.
+
 - [ ] **O número de versão.** O sistema não tem nenhum: nem tag, nem
       `__version__`, nem arquivo `VERSION`. O `VERSAO_ATUAL = 7` de
       `migrar_tudo.py` é a versão do esquema do banco, outra coisa.
