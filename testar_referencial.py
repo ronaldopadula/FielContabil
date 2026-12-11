@@ -194,16 +194,20 @@ cx.execute('ROLLBACK')
 
 print('\n13. Conferencia de todo o plano')
 r = R.conferir(cx, '2026-12-31')
-# A conta de apuracao do resultado e transitoria: zera no encerramento e nao
-# tem linha no plano referencial. A conferencia a aponta como "sem
-# referencial", e esta certa em apontar -- e o unico achado esperado aqui.
+# A conta de apuracao do resultado e transitoria e nao tem linha no plano
+# referencial: o I051 mapeia ativo, passivo, PL, receitas e despesas, e a
+# apuracao leva COD_NAT 09. Acusa-la seria falso positivo, e um falso positivo
+# num relatorio cujo contrato e "isto o PVA apontaria" desacredita o resto.
 achados = {k: v for k, v in r['achados'].items() if v}
-so_apuracao = (list(achados) == ['sem_referencial']
-               and all(c[0].startswith('4.')
-                       for c in achados['sem_referencial']))
-ok(r['problemas'] == 0 or so_apuracao,
-   'o plano da base passa nas seis regras, salvo a conta de apuração',
+ok(r['problemas'] == 0,
+   'o plano da base passa nas seis regras, sem nenhum achado',
    f'{r["problemas"]} problemas: {[(k, len(v)) for k, v in achados.items()]}')
+ok(any(c[0].startswith('4.') for c in r['apuracao']),
+   'a conta de apuração aparece em balde próprio, fora dos problemas',
+   f'apuracao={r["apuracao"]}')
+ok(not any(c[0].startswith('4.') for c in r['achados']['sem_referencial']),
+   'e não aparece como "sem referencial"',
+   f'sem_referencial={r["achados"]["sem_referencial"]}')
 n_contas = cx.execute("SELECT COUNT(*) FROM conta").fetchone()[0]
 ok(r['contas'] == n_contas,
    f'conferiu as {n_contas} contas do plano', f'conferiu {r["contas"]}')

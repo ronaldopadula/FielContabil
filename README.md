@@ -303,11 +303,13 @@ signatários, usuários, diários, modelos, exercícios e livros emitidos.
 
 ## O que falta
 
-- ECF — blocos 0, C, E, J, K, L, M, N e Y. O plano de contas referencial
-  que o sistema já carrega é o da ECF, de modo que o bloco L é derivável;
-  o bloco M (e-Lalur e e-Lacs) depende de informação tributária que a
-  escrituração não contém. Planejamento em [ROTEIRO.md](ROTEIRO.md),
-  Parte 4
+- Apoio ao e-Lalur e ao e-Lacs — demonstrativo das adições e exclusões e
+  controle da Parte B entre exercícios. É a única parte da ECF digitada à
+  mão: o PVA deriva os demais blocos da ECD recuperada. Planejamento em
+  [ROTEIRO.md](ROTEIRO.md), Parte 4
+- Arquivo completo de ECF — **não planejado, por decisão**: refaria o que o
+  PVA já produz a partir da ECD, ao custo de acompanhar um leiaute que muda
+  todo ano (ROTEIRO.md, 4.2 e 4.6)
 - EFD ICMS-IPI (SPED Fiscal) — **fora de alcance por desenho**, e não por
   falta de tempo: ela se constrói sobre o documento fiscal, que este
   sistema não conhece (ROTEIRO.md, 4.1)

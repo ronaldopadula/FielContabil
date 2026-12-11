@@ -262,72 +262,83 @@ produto, maior que o primeiro.
 
 Há um argumento mais simples. **A nota fiscal é emitida antes de ser
 declarada.** Quem precisa de EFD já opera um emissor que tem os itens; a
-EFD sai de onde as notas estão, não de onde está a contabilidade. Um
-sistema de escrituração que tentasse produzi-la estaria redigitando dados
-que existem íntegros em outro lugar.
-
-A **ECF** é o contrário disso: ela **consome a escrituração contábil** que
-o sistema já produz. É a extensão natural, e não uma segunda frente.
+EFD sai de onde as notas estão, não de onde está a contabilidade.
 
 **Decisão: ECF. O SPED Fiscal fica fora de alcance, e por desenho.**
 
 Marco legal conferido na fonte: a ECF é regida pela **IN RFB nº 2.004, de
-18 de janeiro de 2021**. <cite index="4-1">São obrigadas ao preenchimento da ECF todas as pessoas
-jurídicas, inclusive imunes e isentas, tributadas pelo lucro real, lucro
-arbitrado ou lucro presumido</cite>, <cite index="8-1">excetuadas as optantes pelo Simples Nacional,
-os órgãos públicos, autarquias e fundações públicas, e as pessoas jurídicas
-inativas</cite>. <cite index="9-1">O prazo é o último dia útil do mês de julho do ano
-subsequente ao ano-calendário a que se refere a escrituração</cite>, <cite index="6-1">encerrando-se
-às 23h59min59s, horário de Brasília, do dia fixado</cite>. <cite index="6-1">A escrituração é
-assinada com certificado ICP-Brasil</cite>.
+18 de janeiro de 2021**. São obrigadas todas as pessoas jurídicas,
+inclusive imunes e isentas, tributadas pelo lucro real, arbitrado ou
+presumido, excetuadas as optantes pelo Simples Nacional, os órgãos
+públicos, autarquias e fundações públicas, e as inativas. O prazo é o
+último dia útil de julho do ano seguinte ao ano-calendário, encerrando-se
+às 23h59min59s, horário de Brasília. A escrituração é assinada com
+certificado ICP-Brasil.
 
-### 4.2 O que a ECF pede, medido
+### 4.2 O que o PVA já faz, e que não cabe refazer
 
-Composição de uma ECF de Lucro Real já transmitida — 13.568 registros,
-83 tipos distintos:
+Esta parte nasceu maior e encolheu depois de uma informação de prática
+real: a ECF **não é montada fora do PVA**. O fluxo que funciona é este —
 
-| Bloco | Registros | Conteúdo | Origem |
+1. gera-se a ECD e transmite-se;
+2. abre-se a ECF e **recupera-se a ECD transmitida**, e o próprio PVA
+   preenche os blocos derivados;
+3. preenche-se **o e-Lalur e o e-Lacs à mão**;
+4. transmite-se.
+
+Medindo uma ECF de Lucro Real já transmitida — 13.568 registros, 83 tipos
+distintos — vê-se com precisão o tamanho de cada parte:
+
+| Bloco | Registros | Conteúdo | Quem preenche |
 |---|---:|---|---|
-| L | 4.190 | referencial patrimonial e de resultado, custos | **derivável** |
-| M | 2.972 | e-Lalur e e-Lacs, Parte A e Parte B | **informado** |
-| C | 2.707 | recuperação da ECD | **derivável** |
-| J | 1.941 | plano de contas e mapeamento | **derivável** |
-| E | 940 | recuperação da ECF anterior e saldos | **derivável** |
-| K | 370 | saldos das contas | **derivável** |
+| L | 4.190 | referencial patrimonial e de resultado, custos | PVA, da ECD |
+| M | 2.972 | e-Lalur e e-Lacs, Parte A e Parte B | **o contador** |
+| C | 2.707 | recuperação da ECD | PVA, da ECD |
+| J | 1.941 | plano de contas e mapeamento | PVA, da ECD |
+| E | 940 | recuperação da ECF anterior e saldos | PVA |
+| K | 370 | saldos das contas | PVA, da ECD |
 | N | 275 | apuração do IRPJ e da CSLL | calculado sobre M |
-| 0 e 9 | 124 | abertura, identificação, encerramento | **derivável** |
+| 0 e 9 | 124 | abertura, identificação, encerramento | PVA |
 | Y | 35 | informações gerais e econômicas | cadastro |
-| demais | 14 | blocos não aplicáveis ao regime | vazios |
+| demais | 14 | blocos não aplicáveis ao regime | — |
 
-Somando: **10.272 registros (75,7%) saem do que o sistema já tem**;
-**3.247 (23,9%) dependem de informação tributária que a escrituração não
-contém**; 49 são cadastro.
+**10.272 registros (75,7%) o PVA produz sozinho, desde que a ECD esteja
+certa.** Escrever um gerador de ECF para refazê-los seria duplicar, com
+risco, um trabalho que já funciona — e assumir a manutenção de um leiaute
+que muda todo ano. **Não vale a pena, e o sistema não deve tentar.**
 
 ```
-        escrituração do sistema
-                  │
-                  ▼
-        ECD (I050/I051/I155/J100/J150)
-                  │
-        ┌─────────┴──────────┐
-        │                    │
-   recuperação         plano referencial
-   no PVA da ECF       (o sistema já carrega)
-        │                    │
-        ▼                    ▼
-  blocos C, E, J, K       bloco L
-        └─────────┬──────────┘
-                  │                  ┌─ bloco M — e-Lalur/e-Lacs
-                  ▼                  │
-                 ECF ◄───────────────┤
-                                     └─ bloco Y — cadastro
+   escrituração do sistema
+             │
+             ▼
+            ECD  ──transmitida──►  PVA da ECF
+             │                        │ recupera
+             │                        ▼
+             │               blocos C, E, J, K, L, 0, 9
+             │                        │
+             └──► demonstrativo       │
+                  de Lalur/Lacs ──────┤ digitado pelo contador
+                  (o que falta)       ▼
+                                     ECF
 ```
 
-### 4.3 O que o sistema já tem — e que eu não sabia
+Isso muda a natureza do trabalho: **a contribuição do sistema para a ECF
+não é um arquivo, são duas coisas** — uma ECD impecável, e um apoio ao
+e-Lalur.
 
-O `plano_referencial` do sistema **já é o da ECF**. As 22 tabelas gravadas
-são as tabelas da ECF, pelos nomes dela. Conferidas contra as *Tabelas
-Dinâmicas do Leiaute 12 da ECF* (AC 2025), publicadas pela Receita:
+### 4.3 Primeira contribuição: a ECD como alicerce
+
+Se o PVA deriva seis blocos da ECD, então **todo defeito da ECD reaparece
+deformado na ECF**, e mais tarde, quando é mais caro. O caso crítico é o
+registro I051: o mapeamento conta → plano referencial. Uma conta analítica
+sem amarração não gera I051, e o buraco só aparece no bloco L.
+
+Duas conferências foram feitas aqui, e as duas dão razão ao sistema.
+
+**O plano referencial que o sistema carrega já é o da ECF.** As 22 tabelas
+gravadas são as tabelas da ECF, pelos nomes dela. Conferidas contra as
+*Tabelas Dinâmicas do Leiaute 12 da ECF* (AC 2025), publicadas pela
+Receita:
 
 | Tabela | Oficial | No sistema | Divergências |
 |---|---:|---:|---:|
@@ -335,92 +346,88 @@ Dinâmicas do Leiaute 12 da ECF* (AC 2025), publicadas pela Receita:
 | L300A — resultado, Lucro Real | 392 | 392 | 0 |
 | P150A — resultado, Lucro Presumido | 390 | 390 | 0 |
 
-Encaixe exato. E como o mapeamento conta → referencial já existe para a ECD
-(registro I051), **o bloco L — o maior de uma ECF real — é montável com o
-que está no sistema hoje.** O mesmo vale para o P, se a empresa for do
-Presumido, e para o U, se for imune ou isenta.
+Encaixe exato. É esse encaixe que faz a recuperação do PVA funcionar.
 
-Isso reduz a ECF, de "obrigação nova", a "um bloco novo e muita
-derivação".
+**A conferência de amarração já existe e agora não mente.** A rotina de
+plano referencial passa seis regras por todo o plano, e a primeira delas é
+exatamente a conta analítica sem referencial, rotulada como erro J051. Ela
+tinha um falso positivo: acusava a conta de apuração do resultado, que
+**não é erro** — o I051 mapeia ativo, passivo, patrimônio líquido, receitas
+e despesas (Manual da ECD, leiaute 9, registro I051), a apuração leva
+COD_NAT 09, e o plano referencial do perfil não tem linha de natureza 09
+para onde apontá-la. Corrigido em 11/12/2026: o achado saiu do balde de
+erros para um aviso próprio, e a base de demonstração passa agora com zero
+problemas. Num relatório cujo contrato é "cada item desta lista é um erro
+que o PVA apontaria", um falso positivo desacredita a lista inteira.
 
-### 4.4 O que falta de verdade: o bloco M
+**Não há código novo a escrever aqui.** Há uma prova a produzir: a ECD no
+PVA (item 1.4). Enquanto ela não for feita, tudo o que se disser sobre ECF
+é conjetura.
 
-O e-Lalur e o e-Lacs são **apuração de tributo, não escrituração**. A
-Parte A registra adições, exclusões e compensações sobre o lucro contábil;
-a Parte B controla os valores que atravessam exercícios — prejuízo fiscal,
-base negativa de CSLL, diferenças temporárias.
+### 4.4 Segunda contribuição: o e-Lalur e o e-Lacs
+
+É a única parte que o contador digita, e a única que o sistema pode
+aliviar. O e-Lalur e o e-Lacs são **apuração de tributo, não
+escrituração**: a Parte A registra adições, exclusões e compensações sobre
+o lucro contábil; a Parte B controla os valores que atravessam exercícios
+— prejuízo fiscal, base negativa de CSLL, diferenças temporárias.
 
 Nada disso se deduz dos débitos e créditos. Uma adição existe porque a lei
 tributária recusa uma despesa que a contabilidade registrou corretamente.
 **O sistema não pode inferir o bloco M, e não deve tentar.**
 
-O que ele pode fazer, e é muito:
+O que ele pode fazer, e é exatamente o que falta hoje:
 
-- **carregar as tabelas da Receita** — M300A (386 códigos), M350A, e a
-  *Tabela Padrão RFB — Parte B*, todas no mesmo arquivo oficial já
-  conferido. O sistema já carrega 22.462 contas referenciais; o precedente
-  existe;
-- **oferecer a tela em que o contador informa** cada adição e exclusão pelo
-  código, com o valor e, quando houver, a conta contábil de origem;
-- **manter a Parte B entre exercícios**, que é onde o erro de ECF mais
-  caro acontece — saldo de prejuízo fiscal que se perde na virada;
-- **calcular o bloco N** a partir do M, que é aritmética, e conferível.
+- **um demonstrativo de Lalur e Lacs**, em tela e em planilha, partindo do
+  lucro contábil que o sistema já apura, com as adições e exclusões
+  lançadas pelo contador sob os códigos oficiais. É daí que sai a
+  digitação no PVA, conferida em vez de improvisada;
+- **a Parte B persistente entre exercícios**, que é onde mora o erro de ECF
+  mais caro: saldo de prejuízo fiscal ou de base negativa que se perde na
+  virada do ano. O sistema já guarda exercícios encerrados; guardar a Parte
+  B ao lado é barato e evita um prejuízo que não se recupera;
+- **as tabelas oficiais** M300A (386 códigos), M350A e a *Tabela Padrão
+  RFB — Parte B*, todas no mesmo arquivo já conferido. O sistema já carrega
+  22.462 contas referenciais; o precedente existe;
+- **a conferência aritmética** do que a Parte A produz, antes de digitar.
 
-A fronteira é esta, e deve ficar escrita no sistema: **o sistema deriva o
-que sabe e pergunta o que não sabe. Nunca arbitra uma adição.**
+A fronteira fica escrita: **o sistema deriva o que sabe, pergunta o que não
+sabe, e nunca arbitra uma adição.**
+
+Uma pergunta em aberto, a responder testando o PVA e não supondo: **o PVA
+aceita importar um arquivo só com o bloco M**, sobre uma ECF que já
+recuperou a ECD? Se aceitar, o demonstrativo pode virar arquivo e a
+digitação desaparece. Se não aceitar, o demonstrativo continua valendo como
+papel de trabalho. O plano não depende da resposta.
 
 ### 4.5 Etapas
 
-**Etapa 0 — a ECD no PVA (pré-requisito duro).** A ECF *recupera* a ECD.
-Gerar ECF antes de a ECD passar no validador é construir sobre terreno não
-provado: um erro de I051 só apareceria depois, deformado, no bloco L. O
-item 1.4 deixa de ser dívida e passa a ser condição.
+**Etapa 0 — a ECD no PVA.** Pré-requisito duro, e não é código.
 
-**Etapa 1 — ler o manual antes de escrever código.** Falta conferir, no
-*Manual de Orientação do Leiaute da ECF*, uma coisa que decide o desenho:
-**quanto do arquivo o sistema deve gerar e quanto o PVA preenche** ao
-recuperar a ECD. Os blocos C e J da ECF medida podem ter sido escritos pelo
-próprio PVA. Se forem, o sistema gera muito menos do que a tabela de 4.2
-sugere. Primeira tarefa da etapa, e não é código.
+**Etapa 1 — demonstrativo de Lalur e Lacs**, com as tabelas oficiais, a
+tela de adições e exclusões, e a exportação em planilha.
 
-**Etapa 2 — blocos derivados** (0, C, E, J, K, L, 9), conforme o que a
-etapa 1 apurar. É transformação sobre dados que o sistema tem, e testável
-contra a própria ECD que ele gera.
+**Etapa 2 — Parte B persistente**, com a virada de exercício carregando os
+saldos e avisando quando um saldo controlado não foi utilizado nem
+transportado.
 
-**Etapa 3 — bloco M e bloco N.** As tabelas, a tela de adições e
-exclusões, a Parte B persistente, e a apuração. É aqui que mora o trabalho
-e o risco.
+**Etapa 3 — testar a importação do bloco M no PVA.** Se funcionar, gerar o
+fragmento; se não, parar aqui, que já está bom.
 
-**Etapa 4 — bloco Y.** Cadastro: sócios, participações, remuneração de
-administradores. Chato, não difícil.
+**Nenhuma etapa gera arquivo de ECF completo.** Essa continua sendo
+decisão consciente, e não omissão.
 
-Etapas 2 a 4 devem nascer com o mesmo rigor do resto: Latin-1 na saída,
-contadores de registro recalculados ao fim, e teste automatizado por bloco.
-As regras de registro já aprendidas no trabalho com ECD e ECF valem aqui
-e estão fora deste arquivo.
-
-### 4.6 O custo recorrente, que precisa ser dito
-
-**O leiaute da ECF muda todo ano.** O arquivo conferido é o leiaute 12,
-para o ano-calendário 2025. A ECD é estável há bem mais tempo. Assumir a
-ECF é assumir uma manutenção anual obrigatória: tabelas novas, códigos
-novos, e uma janela em que o sistema está desatualizado justamente quando o
-prazo se aproxima.
-
-Isso não é motivo para não fazer. É motivo para fazer **as tabelas
-carregáveis de arquivo externo**, versionadas por ano-calendário, em vez de
-cravadas no código — de modo que atualizar o leiaute seja substituir dados,
-não reescrever o gerador.
-
-### 4.7 O que não fazer
+### 4.6 O que não fazer
 
 - **Não gerar EFD ICMS-IPI**, pelos motivos de 4.1.
+- **Não escrever um gerador de ECF completo** para refazer o que o PVA já
+  faz a partir da ECD — custo alto, risco de divergência, e manutenção
+  anual obrigatória de um leiaute que muda todo ano.
 - **Não calcular adição ou exclusão por conta própria**, nem sugerir uma
   por semelhança com o ano anterior. Erro aqui é tributo pago a menos, com
-  nome e CPF de responsável técnico embaixo.
-- **Não prometer ECF completa antes de uma ECF real passar no PVA** — nem
-  no README, nem em release. O sistema já carrega uma dívida dessas (a ECD
-  nunca validada); duas seriam demais.
+  nome e CRC de responsável técnico embaixo.
+- **Não prometer ECF antes de uma ECF real ter sido transmitida** com apoio
+  do sistema — nem no README, nem em release.
 
 ---
 
@@ -428,25 +435,22 @@ não reescrever o gerador.
 
 1. ~~Coluna do exercício anterior nas peças (1.1)~~ — **feito em
    10/12/2026**.
-2. **ECD no PVA** (1.4, 4.5 etapa 0) — não é código, é a prova que falta,
-   e agora é pré-requisito da ECF.
-3. **Lista de conferência das notas explicativas** (1.2).
-4. **Análise crítica antes do fechamento** (2.3) — barato e acha erro.
-5. **ECF, etapa 1** — conferir no manual a divisão de trabalho com o PVA.
-   Leitura, não código, e decide o tamanho de tudo que vem depois.
-6. **ECF, etapa 2** — blocos derivados.
-7. **Conciliação que sugere a contrapartida e aprende com o histórico**
+2. ~~Falso positivo da conferência de amarração (4.3)~~ — **feito em
+   11/12/2026**.
+3. **ECD no PVA** (1.4, 4.5 etapa 0) — não é código, é a prova que falta, e
+   é o alicerce de que o PVA deriva seis blocos da ECF.
+4. **Lista de conferência das notas explicativas** (1.2).
+5. **Análise crítica antes do fechamento** (2.3) — barato e acha erro.
+6. **Demonstrativo de Lalur e Lacs** (4.5 etapa 1) — a única parte da ECF
+   que é digitada à mão hoje.
+7. **Parte B persistente** (4.5 etapa 2) — evita o erro de ECF mais caro.
+8. **Conciliação que sugere a contrapartida e aprende com o histórico**
    (2.1, 2.2).
-8. **ECF, etapas 3 e 4** — bloco M, N e Y.
 9. **Relatórios gerenciais** (2.5).
 10. **Calendário de obrigações** (2.6).
 11. Portal do cliente (2.4) — só com a decisão consciente de operar um
     serviço exposto.
 
-Os itens 1 a 4 cabem num esforço curto e mudam o que o sistema é. O 5 é
-barato e deve vir antes de qualquer linha de ECF. Do 7 em diante é
-crescimento, e pode esperar o primeiro contador de fora usar.
-
-Uma observação sobre sequência: a ECF só vale a pena depois que a ECD
-estiver provada no PVA (2). Antes disso, qualquer esforço de ECF está
-apostando que o alicerce está reto sem ter medido.
+Os itens 3 a 5 cabem num esforço curto e mudam o que o sistema é. O 6 e o 7
+são a contribuição real à ECF, e são pequenos porque o PVA faz o resto. Do
+8 em diante é crescimento, e pode esperar o primeiro contador de fora usar.

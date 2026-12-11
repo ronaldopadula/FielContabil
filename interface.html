@@ -2189,9 +2189,20 @@ async function abaReferencial(p){
         : `<div class="aviso-ok">Nenhum problema de amarração em
             ${esc(data.slice(8,10)+'/'+data.slice(5,7)+'/'+data.slice(0,4))}.
             As seis regras passam em todo o plano.</div>`}
+      ${(d.apuracao||[]).length ? `
+        <div class="aviso" style="margin-top:12px;background:var(--papel);
+          border-color:var(--linha)"><b>Apuração do resultado —
+          ${d.apuracao.length}</b>
+          <table style="margin-top:9px"><tbody>${d.apuracao.map(x=>
+            `<tr><td class="cod">${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table>
+          <p class="ajuda" style="margin-bottom:0">Não é erro. O I051 mapeia
+            ativo, passivo, patrimônio líquido, receitas e despesas; a apuração
+            do resultado leva COD_NAT 09, e o plano referencial deste perfil não
+            tem linha para onde apontá-la.</p></div>` : ''}
       <p class="ajuda" style="margin-top:14px">
         As regras: a conta referencial tem de ser analítica; toda conta
-        analítica precisa de referencial; a natureza tem de ser compatível; a
+        analítica de ativo, passivo, patrimônio líquido, receita ou despesa
+        precisa de referencial; a natureza tem de ser compatível; a
         conta referencial tem de estar vigente na data; conta sintética não leva
         referencial; e várias contas podem compartilhar um referencial, nunca o
         contrário.</p>

@@ -43,6 +43,15 @@ NATUREZA_REF = {
     '5': (),                   # compensacao -- nao tem referencial
 }
 
+# O I051 mapeia as contas analiticas de ativo, passivo, patrimonio liquido,
+# receitas e despesas (Manual da ECD, leiaute 9, registro I051). A apuracao do
+# resultado nao esta nessa lista: gerar_ecd lhe atribui COD_NAT 09, e o plano
+# referencial nao tem nenhuma linha de natureza 09 para onde aponta-la. Falta
+# de amarracao ali nao e erro, e acusa-la como erro desacredita o relatorio
+# inteiro. O mapeamento segue permitido: a tabela L300B, das financeiras, tem
+# linhas de apuracao de resultado, e quem as tiver pode amarrar a conta.
+GRUPO_APURACAO = '4'
+
 NOME_NATUREZA = {'01': 'ativo', '02': 'passivo',
                  '03': 'patrimônio líquido', '04': 'resultado'}
 
@@ -324,6 +333,7 @@ def conferir(cx, data=''):
     achados = {'sem_referencial': [], 'sintetica_com_referencial': [],
                'referencial_sintetico': [], 'natureza_incompativel': [],
                'fora_de_vigencia': [], 'inexistente': []}
+    apuracao = []
 
     contas = cx.execute(
         'SELECT codigo, descricao, tipo FROM conta ORDER BY codigo').fetchall()
@@ -342,7 +352,10 @@ def conferir(cx, data=''):
         if not NATUREZA_REF.get(codigo[:1], ()):
             continue
         if not v or not v['referencial']:
-            achados['sem_referencial'].append((codigo, descricao, ''))
+            if codigo[:1] == GRUPO_APURACAO:
+                apuracao.append((codigo, descricao, 'não há linha a apontar'))
+            else:
+                achados['sem_referencial'].append((codigo, descricao, ''))
             continue
         if not ref:
             achados['inexistente'].append(
@@ -377,7 +390,7 @@ def conferir(cx, data=''):
     total = sum(len(v) for v in achados.values())
     return {'perfil': p, 'data': data, 'achados': achados,
             'problemas': total, 'compartilhados': compartilhados,
-            'contas': len(contas)}
+            'apuracao': apuracao, 'contas': len(contas)}
 
 
 TITULOS = {
@@ -416,6 +429,12 @@ def main():
                 if len(itens) > 15:
                     print(f'  ... e mais {len(itens) - 15}')
                 print()
+        if r['apuracao']:
+            print(f'Apuração do resultado, sem amarração e sem erro: '
+                  f'{len(r["apuracao"])}')
+            for cod, desc, _obs in r['apuracao']:
+                print(f'  {cod:18} {desc[:40]}')
+            print()
         if r['compartilhados']:
             print(f'Referenciais usados por mais de uma conta: '
                   f'{len(r["compartilhados"])} '
