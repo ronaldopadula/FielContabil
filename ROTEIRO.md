@@ -19,13 +19,10 @@ Os cinco commits foram repetidos por cima do histórico existente, sem
 
 Falta:
 
-- [ ] **A documentação.** `docs/manual.md`, `docs/instalacao.md` e as 34
-      capturas em `docs/telas/` ainda não estão no repositório. Precisam
-      ser atualizadas antes de entrar: foram escritas antes da duplicação,
-      da autorização, das três formas de retificação e da coluna do
-      exercício anterior.
-- [x] ~~A tag `v2.4-apoena`~~ — **criada**, apontando para o commit
-      `3e3ab9c`. O código de 2003 volta com `git checkout v2.4-apoena`.
+- [x] ~~A documentação~~ — **publicada em 11/12/2026**:
+      `docs/instalacao.md`, `docs/manual.md` e as 34 telas em
+      `docs/telas/`, já cobrindo a autorização, a duplicação, as três
+      formas de retificação e a coluna do exercício anterior.
 
 - [ ] **O número de versão.** O sistema não tem nenhum: nem tag, nem
       `__version__`, nem arquivo `VERSION`. O `VERSAO_ATUAL = 7` de
