@@ -9,6 +9,41 @@ Levantado em 10/12/2026, contra o código desta data.
 
 ---
 
+## Parte 0 — A publicação, e o que ficou pendente dela
+
+O sistema foi publicado em **11/12/2026** no ramo `main` deste repositório.
+Os cinco commits foram repetidos por cima do histórico existente, sem
+`force push`: o FIEL Contábil de 2003, em PHP, continua inteiro no commit
+[`3e3ab9c`](../../tree/3e3ab9caaa23351633ec23ba972051a144392ebb), com os
+37 arquivos e os PDFs dos manuais originais.
+
+Falta:
+
+- [ ] **A documentação.** `docs/manual.md`, `docs/instalacao.md` e as 34
+      capturas em `docs/telas/` ainda não estão no repositório. Precisam
+      ser atualizadas antes de entrar: foram escritas antes da duplicação,
+      da autorização, das três formas de retificação e da coluna do
+      exercício anterior.
+- [ ] **A tag `v2.4-apoena`**, apontando para o commit `3e3ab9c`. O push de
+      tag foi recusado pelo GitHub com HTTP 403. Cria-se pela interface:
+      *Releases → Create a new release → Choose a tag*. Enquanto não
+      existir, a mensagem do commit `7ab0011`, que a menciona, está adiante
+      do fato.
+- [ ] **O número de versão.** O sistema não tem nenhum: nem tag, nem
+      `__version__`, nem arquivo `VERSION`. O `VERSAO_ATUAL = 7` de
+      `migrar_tudo.py` é a versão do esquema do banco, outra coisa.
+      `0.1.0` é o que cabe enquanto a ECD não passar pelo PVA e nenhum
+      contador de fora tiver usado; `1.0.0` quando as duas coisas
+      acontecerem.
+- [ ] **Descrição e tópicos do repositório**, nas configurações do GitHub:
+      *Escrituração contábil completa, em software livre. Do lançamento à
+      ECD, sem depender de nuvem de ninguém.* — tópicos `contabilidade`,
+      `sped`, `ecd`, `escrituracao`, `python`, `sqlite`, `brasil`,
+      `software-livre`.
+- [ ] **Avisar Guilherme Lacerda e Claudimir Zavalik**, da APOENA, de que o
+      nome foi retomado. O crédito está no README e o código deles está
+      preservado; um e-mail fecha o assunto.
+
 ## Parte 1 — O que a lei exige e o sistema não cumpre
 
 ### 1.1 Os valores do exercício anterior (art. 176, § 1º) — **corrigido**
