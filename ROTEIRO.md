@@ -30,14 +30,23 @@ Falta:
       `1.0.0` quando as duas coisas acontecerem. Falta só publicar o Release
       `v0.1.0` no GitHub, marcado como *pre-release*.
 
-- [ ] **Descrição e tópicos do repositório**, nas configurações do GitHub:
-      *Escrituração contábil completa, em software livre. Do lançamento à
-      ECD, sem depender de nuvem de ninguém.* — tópicos `contabilidade`,
-      `sped`, `ecd`, `escrituracao`, `python`, `sqlite`, `brasil`,
-      `software-livre`.
+- [x] ~~Descrição e tópicos do repositório~~ — **feitos.** Os dois releases
+      estão marcados como *pre-release*, de modo que nenhum é anunciado como
+      "Latest" enquanto o sistema estiver em 0.x.
 - [ ] **Avisar Guilherme Lacerda e Claudimir Zavalik**, da APOENA, de que o
-      nome foi retomado. O crédito está no README e o código deles está
-      preservado; um e-mail fecha o assunto.
+      nome foi retomado. Em andamento.
+- [ ] **Autorização para a tela do FIEL original.** O *Manual de Instalação*
+      de 2003 traz a tela de acesso do sistema, com o mascote fox terrier —
+      a ilustração que falta à seção *A dívida* do README. Ela é material da
+      APOENA, sob **CC BY-NC-SA**, e a cláusula não comercial dessa licença
+      conflita com a AGPL deste repositório: um escritório precisa que tudo
+      aqui permita uso comercial. Só entra se os autores autorizarem o uso
+      sob a licença deste projeto. Até lá, fica de fora, e a história é
+      contada só em texto.
+- [ ] **Atualizar o corpo do release `v2.4-apoena`** com a origem verificada
+      e, sobretudo, com a licença do código de 2003. O texto publicado foi
+      escrito antes de os documentos originais aparecerem, e cala sobre a
+      licença — num repositório AGPL, esse silêncio induz a erro.
 
 ## Parte 1 — O que a lei exige e o sistema não cumpre
 
