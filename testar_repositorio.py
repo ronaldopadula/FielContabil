@@ -66,6 +66,12 @@ FONE = re.compile(r'\(\d{2}\)\s?9?\d{4}-\d{4}')
 # Telefones de teste: a faixa 5555 é reservada para exemplo, como no cinema.
 FONE_OK = re.compile(r'\(\d{2}\)\s?9?5555-\d{4}')
 
+# Os dois arquivos cuja função é NOMEAR os termos proibidos para poder
+# procurá-los. Sem esta isenção, a guarda acusa a si mesma. Ela precisa ser
+# explícita: hoje o testar_repositorio escapa por acidente de como os seus
+# padrões foram escritos, e um ajuste inocente neles o faria falhar.
+GUARDAS = {'testar_repositorio.py', 'testar_docs.py'}
+
 # Termos de um cliente específico. Já saíram uma vez; a guarda é para não
 # voltarem num commit distraído.
 PROIBIDOS = [
@@ -122,9 +128,10 @@ for a in lista:
     for v in FONE.findall(t):
         if not FONE_OK.match(v):
             achados['fone'].append(f'{a}: {v}')
-    for rx, oque in PROIBIDOS:
-        if rx.search(t):
-            achados['termo'].append(f'{a}: {oque}')
+    if os.path.basename(a) not in GUARDAS:
+        for rx, oque in PROIBIDOS:
+            if rx.search(t):
+                achados['termo'].append(f'{a}: {oque}')
     for rx, oque in SEGREDOS:
         if rx.search(t):
             achados['segredo'].append(f'{a}: {oque}')

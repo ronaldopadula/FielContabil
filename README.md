@@ -101,6 +101,10 @@ fictício no J930, e começar do zero custa menos de um segundo.
 
 ## Para usar de verdade
 
+> Dois manuais, com as telas: **[instalação](docs/instalacao.md)** —
+> item a item, do download à cópia de segurança — e
+> **[uso](docs/manual.md)** — tela a tela, do plano de contas à ECD.
+
 **Windows** — dois cliques em `iniciar-windows.bat`.
 **macOS ou Linux** — `iniciar-mac-linux.sh`, ou `python3 app.py`.
 
@@ -163,7 +167,7 @@ precisa dele.)
 
 ## Como foi construído
 
-**752 verificações** em 17 arquivos, sem framework de testes.
+**1054 verificações** em 21 arquivos, sem framework de testes.
 
 ```sh
 python3 testar.py            # tudo, em oito segundos
